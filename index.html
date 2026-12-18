@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Studio Interactive Configurator</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E0F12;
+    --surface: #17191E;
+    --surface-2: #20232B;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-active: #D4AF7A;
+    --gold: #D4AF7A;
+    --gold-soft: rgba(212, 175, 122, 0.14);
+    --text: #F5F3EE;
+    --muted: #9A9EA8;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: 16px 16px 116px;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--gold-soft); border: 1px solid rgba(212,175,122,0.3);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #4ADE80;
+    box-shadow: 0 0 8px #4ADE80;
+  }
+  .niche-tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px;
+    scrollbar-width: none;
+  }
+  .niche-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; padding: 10px 15px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .tab.active {
+    background: var(--text); color: #0E0F12; border-color: var(--text);
+  }
+  .hero-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 27px; font-weight: 700; line-height: 1.18; margin-bottom: 6px;
+  }
+  .hero-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+  }
+  .card-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .card-label span { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+  .card-label strong { font-size: 22px; color: var(--gold); font-weight: 700; }
+
+  /* Custom Luxury Slider */
+  input[type="range"] {
+    -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold) var(--pct, 40%), var(--surface-2) var(--pct, 40%));
+    outline: none; margin: 6px 0 4px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--text); border: 3px solid var(--gold);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45); cursor: pointer;
+  }
+  .slider-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* Option Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt {
+    background: var(--surface-2); border: 1.5px solid transparent;
+    border-radius: 14px; padding: 13px 12px; cursor: pointer;
+    transition: all 0.18s ease; text-align: left; color: var(--text);
+  }
+  .opt.selected {
+    border-color: var(--gold); background: linear-gradient(145deg, rgba(212,175,122,0.16), rgba(212,175,122,0.04));
+  }
+  .opt-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .opt-sub { font-size: 11.5px; color: var(--muted); }
+
+  /* Visual Style Cards */
+  .style-card {
+    position: relative; border-radius: 14px; overflow: hidden; height: 96px;
+    border: 2px solid transparent; cursor: pointer; transition: all 0.2s ease;
+    display: flex; align-items: flex-end; padding: 10px;
+  }
+  .style-card.selected { border-color: var(--gold); transform: translateY(-1px); box-shadow: 0 8px 22px rgba(212,175,122,0.22); }
+  .style-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(10,12,16,0.84) 100%);
+    z-index: 1;
+  }
+  .style-card .bg-img { position: absolute; inset: 0; background-size: cover; background-position: center; z-index: 0; }
+  .style-card .st-name { position: relative; z-index: 2; font-size: 13.5px; font-weight: 600; color: #fff; }
+  .style-card .check {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #0E0F12;
+    display: none; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+  }
+  .style-card.selected .check { display: flex; }
+
+  /* Bottom Sticky Summary Bar */
+  .sticky-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(14, 15, 18, 0.94); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border); padding: 12px 16px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    z-index: 50;
+  }
+  .est-block small { display: block; font-size: 11px; color: var(--muted); }
+  .est-block .price { font-size: 20px; font-weight: 700; color: var(--text); }
+  .est-block .time { font-size: 11.5px; color: var(--gold); }
+  .cta-btn {
+    background: linear-gradient(135deg, #E2C08D, #C79A5B);
+    color: #0E0F12; border: none; border-radius: 14px;
+    padding: 14px 20px; font-size: 14px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(212,175,122,0.28);
+    transition: transform 0.12s ease;
+  }
+  .cta-btn:active { transform: scale(0.97); }
+
+  /* Success Modal */
+  .modal {
+    position: fixed; inset: 0; background: rgba(6,7,10,0.88); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 400px; background: var(--surface);
+    border: 1px solid rgba(212,175,122,0.4); border-radius: 22px; padding: 22px;
+  }
+  .modal-box h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 8px; color: var(--gold); }
+  .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .lead-preview {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; font-size: 13px; line-height: 1.65; margin-bottom: 16px;
+  }
+  .lead-preview b { color: var(--gold); }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+  .sec-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    text-align: center; text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand-pill"><span class="live-dot"></span> Interactive Studio Demo</div>
+  <div style="font-size:12px;color:var(--muted);">Telegram Mini App</div>
+</div>
+
+<div class="niche-tabs" id="tabs">
+  <button class="tab" data-niche="design">🏛 Дизайн интерьеров</button>
+  <button class="tab" data-niche="mebel">🪵 Кухни и мебель</button>
+  <button class="tab" data-niche="detailing">🚗 Детейлинг PPF</button>
+  <button class="tab" data-niche="flowers">💐 Цветочная студия</button>
+</div>
+
+<div id="app"></div>
+
+<div class="sticky-bar">
+  <div class="est-block">
+    <small id="est-label">Предварительный расчёт</small>
+    <div class="price" id="est-price">—</div>
+    <div class="time" id="est-time">—</div>
+  </div>
+  <button class="cta-btn" id="submit-btn">Получить бриф</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>Готовая заявка для студии</h3>
+    <p>Именно в таком чистом виде бриф мгновенно падает руководителю или менеджеру в Telegram (без 20 минут пустой переписки):</p>
+    <div class="lead-preview" id="lead-preview"></div>
+    <div class="modal-actions">
+      <a class="cta-btn" style="text-align:center;text-decoration:none;" href="https://t.me/Arsuxajayz" target="_blank">Хочу такой сервис под свою студию</a>
+      <button class="sec-btn" id="close-modal">Вернуться к настройке</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0E0F12'); tg.setBackgroundColor('#0E0F12'); } catch(e){} }
+
+function haptic() {
+  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch(e){}
+}
+
+const CONFIGS = {
+  design: {
+    title: "Калькулятор дизайн-проекта",
+    sub: "Оцените бюджет и сроки за 20 секунд. Заявка сразу придёт руководителю студии.",
+    slider: { label: "Площадь объекта", min: 30, max: 220, step: 5, val: 75, unit: "м²" },
+    group1: {
+      label: "Тип объекта",
+      items: [
+        { id: "new", title: "Новостройка", sub: "Бетон / white box", mult: 1.0 },
+        { id: "sec", title: "Вторичка", sub: "С демонтажом", mult: 1.15 },
+        { id: "house", title: "Загородный дом", sub: "Индивидуальный план", mult: 1.2 },
+        { id: "comm", title: "Коммерция", sub: "Офис / салон", mult: 1.1 },
+      ]
+    },
+    styles: {
+      label: "Визуальный стиль",
+      items: [
+        { id: "min", name: "Минимализм", bg: "linear-gradient(135deg,#2c2e33,#6e6a63)" },
+        { id: "jap", name: "Джапанди", bg: "linear-gradient(135deg,#5a4b3c,#a8937c)" },
+        { id: "neo", name: "Неоклассика", bg: "linear-gradient(135deg,#3b3e47,#8d887e)" },
+        { id: "loft", name: "Современный лофт", bg: "linear-gradient(135deg,#2b211e,#6f4d3f)" },
+      ]
+    },
+    group2: {
+      label: "Формат работы",
+      items: [
+        { id: "full", title: "Полный проект", sub: "3D + чертежи + комплектация", rate: 4500, days: "6-8 недель" },
+        { id: "turnkey", title: "Проект + ремонт", sub: "Реализация под ключ", rate: 6200, days: "От 3 месяцев" },
+        { id: "vis", title: "Концепт и 3D", sub: "Стиль и визуализации", rate: 2500, days: "2-3 недели" },
+        { id: "consult", title: "Экспресс-разбор", sub: "Планировка и аудит", rate: 1200, days: "3-5 дней" },
+      ]
+    },
+    calc(s) {
+      const price = Math.round((s.slider * s.g2.rate * s.g1.mult) / 5000) * 5000;
+      return { price: `от ${price.toLocaleString('ru-RU')} ₽`, time: `Срок: ${s.g2.days}` };
+    }
+  },
+  mebel: {
+    title: "Расчёт кухни и мебели",
+    sub: "Выберите планировку, метраж и фасад — менеджер получит готовый бриф без лишних вопросов.",
+    slider: { label: "Длина гарнитура", min: 2.0, max: 6.5, step: 0.5, val: 3.5, unit: "м" },
+    group1: {
+      label: "Планировка",
+      items: [
+        { id: "str", title: "Прямая", sub: "В одну линию", mult: 1.0 },
+        { id: "ang", title: "Угловая (Г)", sub: "Максимум хранения", mult: 1.15 },
+        { id: "u", title: "П-образная", sub: "Большая рабочая зона", mult: 1.3 },
+        { id: "isl", title: "С островом", sub: "Премиум-формат", mult: 1.4 },
+      ]
+    },
+    styles: {
+      label: "Материал фасадов",
+      items: [
+        { id: "fenix", name: "Fenix Soft-Touch", bg: "linear-gradient(135deg,#1f2329,#454b54)" },
+        { id: "enamel", name: "Матовая эмаль", bg: "linear-gradient(135deg,#66635b,#9b968c)" },
+        { id: "veneer", name: "Натуральный шпон", bg: "linear-gradient(135deg,#4f3622,#8c6443)" },
+        { id: "stone", name: "Кварц / камень", bg: "linear-gradient(135deg,#34393e,#757c85)" },
+      ]
+    },
+    group2: {
+      label: "Комплектация",
+      items: [
+        { id: "base", title: "Базовая фурнитура", sub: "Доводчики и базовый монтаж", rate: 68000, days: "25-30 дней" },
+        { id: "prem", title: "Blum / Hettich", sub: "Премиум-механизмы + LED", rate: 95000, days: "30-40 дней" },
+        { id: "full", title: "Под ключ с техникой", sub: "Каменная столешница + сборка", rate: 125000, days: "35-45 дней" },
+        { id: "measure", title: "Нужен замер", sub: "Выезд технолога на объект", rate: 75000, days: "Замер за 24 ч" },
+      ]
+    },
+    calc(s) {
+      const price = Math.round((s.slider * s.g2.rate * s.g1.mult) / 5000) * 5000;
+      return { price: `от ${price.toLocaleString('ru-RU')} ₽`, time: `Производство: ${s.g2.days}` };
+    }
+  },
+  detailing: {
+    title: "Расчёт детейлинга и PPF",
+    sub: "Точная вилка стоимости по классу авто и услуге за 15 секунд.",
+    slider: { label: "Количество элементов / зон", min: 1, max: 12, step: 1, val: 6, unit: "зон" },
+    group1: {
+      label: "Класс автомобиля",
+      items: [
+        { id: "sedan", title: "Седан / купе", sub: "B, C, D класс", mult: 1.0 },
+        { id: "cross", title: "Кроссовер", sub: "Средний SUV", mult: 1.18 },
+        { id: "suv", title: "Внедорожник", sub: "Full-size / минивэн", mult: 1.32 },
+        { id: "lux", title: "Премиум / спорт", sub: "Сложная геометрия", mult: 1.45 },
+      ]
+    },
+    styles: {
+      label: "Тип покрытия",
+      items: [
+        { id: "gloss", name: "Глянцевый PPF", bg: "linear-gradient(135deg,#1c2430,#4c5d73)" },
+        { id: "matte", name: "Матовый сатин", bg: "linear-gradient(135deg,#25272b,#53565e)" },
+        { id: "cer", name: "Керамика 9H", bg: "linear-gradient(135deg,#2c231c,#7a5a3a)" },
+        { id: "clean", name: "Детейлинг салона", bg: "linear-gradient(135deg,#2b252a,#61535e)" },
+      ]
+    },
+    group2: {
+      label: "Пакет услуг",
+      items: [
+        { id: "risk", title: "Зоны риска PPF", sub: "Бампер, капот, фары, стойки", rate: 11500, days: "1-2 дня" },
+        { id: "fullppf", title: "Полная оклейка", sub: "Весь кузов в полиуретан", rate: 24000, days: "4-6 дней" },
+        { id: "polish", title: "Полировка + керамика", sub: "Восстановление глянца", rate: 6500, days: "2 дня" },
+        { id: "salon", title: "Химчистка + кожа", sub: "Консервация салона", rate: 3200, days: "1 день" },
+      ]
+    },
+    calc(s) {
+      const price = Math.round((s.slider * s.g2.rate * s.g1.mult) / 1000) * 1000;
+      return { price: `от ${price.toLocaleString('ru-RU')} ₽`, time: `В работе: ${s.g2.days}` };
+    }
+  },
+  flowers: {
+    title: "Сборка букета без комиссий",
+    sub: "Собственная витрина в Telegram: клиент собирает букет напрямую, без 25% комиссии площадок.",
+    slider: { label: "Ваш бюджет", min: 3500, max: 25000, step: 500, val: 6500, unit: "₽" },
+    group1: {
+      label: "Формат композиции",
+      items: [
+        { id: "mix", title: "Авторский микс", sub: "Сезонные цветы", mult: 1.0 },
+        { id: "box", title: "Шляпная коробка", sub: "Удобно дарить и везти", mult: 1.08 },
+        { id: "aqua", title: "Аквабокс", sub: "Свежесть в пути", mult: 1.05 },
+        { id: "ref", title: "По референсу", sub: "Повторим по вашему фото", mult: 1.1 },
+      ]
+    },
+    styles: {
+      label: "Палитра букета",
+      items: [
+        { id: "pastel", name: "Нежная пастель", bg: "linear-gradient(135deg,#8d6b72,#d4b2b8)" },
+        { id: "white", name: "Белый минимализм", bg: "linear-gradient(135deg,#66696e,#b8bcc2)" },
+        { id: "bright", name: "Яркий акцент", bg: "linear-gradient(135deg,#7d2532,#c95a49)" },
+        { id: "berry", name: "Цветы + клубника", bg: "linear-gradient(135deg,#4f1d28,#96384d)" },
+      ]
+    },
+    group2: {
+      label: "Получение",
+      items: [
+        { id: "del", title: "Доставка ко времени", sub: "Фото букета до отправки", rate: 1, days: "От 60 минут" },
+        { id: "self", title: "Самовывоз из студии", sub: "Скидка 5% на заказ", rate: 0.95, days: "Готов за 30 мин" },
+        { id: "anon", title: "Сюрприз по телефону", sub: "Сами уточним адрес", rate: 1.05, days: "Ко времени" },
+        { id: "corp", title: "Корпоративный заказ", sub: "От 5 букетов по счёту", rate: 0.9, days: "Предзаказ" },
+      ]
+    },
+    calc(s) {
+      const price = Math.round((s.slider * s.g2.rate) / 100) * 100;
+      return { price: `${price.toLocaleString('ru-RU')} ₽`, time: `Доставка: ${s.g2.days} · 0% комиссии` };
+    }
+  }
+};
+
+const params = new URLSearchParams(location.search);
+let currentNiche = CONFIGS[params.get('niche')] ? params.get('niche') : 'design';
+let state = {};
+
+function initState(niche) {
+  const c = CONFIGS[niche];
+  state = { slider: c.slider.val, g1: c.group1.items[0], style: c.styles.items[0], g2: c.group2.items[0] };
+}
+
+function updateSummary() {
+  const res = CONFIGS[currentNiche].calc(state);
+  document.getElementById('est-price').textContent = res.price;
+  document.getElementById('est-time').textContent = res.time;
+}
+
+function render() {
+  const c = CONFIGS[currentNiche];
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.niche === currentNiche));
+
+  const pct = ((state.slider - c.slider.min) / (c.slider.max - c.slider.min)) * 100;
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <h1 class="hero-title">${c.title}</h1>
+    <p class="hero-sub">${c.sub}</p>
+
+    <div class="card">
+      <div class="card-label">
+        <span>${c.slider.label}</span>
+        <strong id="slider-val">${state.slider.toLocaleString('ru-RU')} ${c.slider.unit}</strong>
+      </div>
+      <input id="range-in" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${state.slider}" style="--pct:${pct}%">
+      <div class="slider-ticks"><span>${c.slider.min} ${c.slider.unit}</span><span>${c.slider.max} ${c.slider.unit}</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span>${c.group1.label}</span></div>
+      <div class="grid-2">
+        ${c.group1.items.map(it => `
+          <button class="opt ${state.g1.id === it.id ? 'selected' : ''}" data-g1="${it.id}">
+            <div class="opt-title">${it.title}</div>
+            <div class="opt-sub">${it.sub}</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span>${c.styles.label}</span></div>
+      <div class="grid-2">
+        ${c.styles.items.map(st => `
+          <div class="style-card ${state.style.id === st.id ? 'selected' : ''}" data-style="${st.id}">
+            <div class="bg-img" style="background:${st.bg}"></div>
+            <div class="check">✓</div>
+            <div class="st-name">${st.name}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span>${c.group2.label}</span></div>
+      <div class="grid-2">
+        ${c.group2.items.map(it => `
+          <button class="opt ${state.g2.id === it.id ? 'selected' : ''}" data-g2="${it.id}">
+            <div class="opt-title">${it.title}</div>
+            <div class="opt-sub">${it.sub}</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('range-in').addEventListener('input', (e) => {
+    state.slider = parseFloat(e.target.value);
+    const p = ((state.slider - c.slider.min) / (c.slider.max - c.slider.min)) * 100;
+    e.target.style.setProperty('--pct', p + '%');
+    document.getElementById('slider-val').textContent = `${state.slider.toLocaleString('ru-RU')} ${c.slider.unit}`;
+    haptic();
+    updateSummary();
+  });
+
+  app.querySelectorAll('[data-g1]').forEach(el => el.onclick = () => {
+    state.g1 = c.group1.items.find(x => x.id === el.dataset.g1);
+    haptic(); render();
+  });
+  app.querySelectorAll('[data-style]').forEach(el => el.onclick = () => {
+    state.style = c.styles.items.find(x => x.id === el.dataset.style);
+    haptic(); render();
+  });
+  app.querySelectorAll('[data-g2]').forEach(el => el.onclick = () => {
+    state.g2 = c.group2.items.find(x => x.id === el.dataset.g2);
+    haptic(); render();
+  });
+
+  updateSummary();
+}
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  currentNiche = t.dataset.niche;
+  initState(currentNiche);
+  haptic();
+  render();
+});
+
+document.getElementById('submit-btn').onclick = () => {
+  haptic();
+  const c = CONFIGS[currentNiche];
+  const res = c.calc(state);
+  const payload = {
+    niche: currentNiche,
+    niche_title: c.title,
+    slider: `${state.slider} ${c.slider.unit}`,
+    g1: state.g1.title,
+    style: state.style.name,
+    g2: state.g2.title,
+    estimate: res.price,
+    time: res.time
+  };
+  document.getElementById('lead-preview').innerHTML = `
+    <div><b>Направление:</b> ${c.title}</div>
+    <div><b>${c.slider.label}:</b> ${payload.slider}</div>
+    <div><b>${c.group1.label}:</b> ${payload.g1}</div>
+    <div><b>${c.styles.label}:</b> ${payload.style}</div>
+    <div><b>${c.group2.label}:</b> ${payload.g2}</div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);">
+      <b>Ориентир:</b> ${res.price} (${res.time})
+    </div>
+  `;
+  document.getElementById('modal').classList.add('open');
+  try {
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id === undefined) {
+      // If opened from ReplyKeyboard WebApp button, sendData closes and notifies bot natively
+    }
+  } catch(e){}
+};
+
+document.getElementById('close-modal').onclick = () => {
+  document.getElementById('modal').classList.remove('open');
+};
+
+initState(currentNiche);
+render();
+</script>
+</body>
+</html>
