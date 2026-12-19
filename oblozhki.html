@@ -3,206 +3,241 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Конструктор обложки для автодокументов | Эксклюзивные подарки для автолюбителей</title>
+<title>Конструктор обложки | Эксклюзивные подарки для автолюбителей</title>
 <style>
   :root {
-    --bg: #0b0c0f;
-    --card: #14161c;
-    --card2: #1b1e26;
+    --bg: #0e1014;
+    --card: #161920;
+    --card2: #1f232d;
     --border: rgba(255,255,255,0.08);
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --accent: #d4a853;
-    --accent-soft: rgba(212, 168, 83, 0.16);
+    --text: #f5f6f8;
+    --muted: #8e96a5;
+    --accent: #d8ad56;
+    --accent-soft: rgba(216, 173, 86, 0.16);
+    --vk: #2688eb;
     --green: #22c55e;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: radial-gradient(circle at 50% 0%, #1a1d26 0%, #0b0c0f 65%);
+    background: #0b0d11;
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 110px;
+    padding-bottom: 104px;
   }
-  .wrap {
-    max-width: 480px;
+
+  /* VK Mini App Top Header */
+  .vk-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(18, 20, 26, 0.94);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .vk-topbar-inner {
+    max-width: 460px;
     margin: 0 auto;
-    padding: 16px;
-  }
-  .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
   }
-  .brand {
+  .vk-title-wrap {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: 10px;
   }
-  .brand-title {
-    font-size: 16px;
+  .vk-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2a2f3a, #151820);
+    border: 1px solid rgba(216,173,86,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .vk-name {
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: -0.2px;
+    line-height: 1.15;
   }
-  .brand-sub {
-    font-size: 12px;
+  .vk-sub {
+    font-size: 11px;
     color: var(--muted);
   }
-  .demo-badge {
+  .vk-pill {
     font-size: 11px;
     font-weight: 600;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border: 1px solid rgba(212,168,83,0.35);
-    padding: 4px 9px;
+    color: #93c5fd;
+    background: rgba(38, 136, 235, 0.16);
+    border: 1px solid rgba(38, 136, 235, 0.35);
+    padding: 4px 10px;
     border-radius: 999px;
-    white-space: nowrap;
   }
 
-  /* LIVE PREVIEW STAGE */
+  .wrap {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 14px 14px 10px;
+  }
+
+  /* STAGE */
   .stage {
-    background: linear-gradient(180deg, #161820 0%, #101218 100%);
+    background: radial-gradient(circle at 50% 25%, #232734 0%, #12151c 75%);
     border: 1px solid var(--border);
     border-radius: 22px;
-    padding: 22px 16px 18px;
-    margin-bottom: 16px;
+    padding: 20px 16px 16px;
+    margin-bottom: 14px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-  }
-  .stage::before {
-    content: "";
-    position: absolute;
-    inset: -40% -20% auto;
-    height: 180px;
-    background: radial-gradient(circle, rgba(212,168,83,0.12), transparent 70%);
-    pointer-events: none;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.55);
   }
   .stage-label {
     text-align: center;
     font-size: 11px;
+    letter-spacing: 0.9px;
     text-transform: uppercase;
-    letter-spacing: 1.2px;
     color: var(--muted);
     margin-bottom: 14px;
   }
 
-  /* LEATHER COVER MOCKUP */
+  /* REALISTIC LEATHER COVER */
   .cover-wrap {
     display: flex;
     justify-content: center;
     perspective: 900px;
   }
   .cover {
-    width: 224px;
-    height: 296px;
-    border-radius: 16px;
+    width: 214px;
+    height: 286px;
+    border-radius: 14px;
     position: relative;
-    padding: 18px 16px;
+    padding: 22px 16px 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    transition: background 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+    transition: background-color 0.35s ease, width 0.35s ease, height 0.35s ease, transform 0.3s ease;
+    background-color: #17181c;
     box-shadow:
-      0 22px 42px rgba(0,0,0,0.65),
-      inset 0 1px 1px rgba(255,255,255,0.18),
-      inset 0 -8px 20px rgba(0,0,0,0.45);
-    background-color: #18191d;
-    background-image:
-      radial-gradient(rgba(255,255,255,0.035) 1px, transparent 0),
-      linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.32) 100%);
-    background-size: 6px 6px, 100% 100%;
+      0 26px 46px rgba(0,0,0,0.72),
+      0 2px 6px rgba(0,0,0,0.5),
+      inset 1px 1px 2px rgba(255,255,255,0.22),
+      inset -3px -6px 18px rgba(0,0,0,0.55);
+    overflow: hidden;
   }
   .cover.clutch {
-    width: 268px;
-    height: 196px;
+    width: 266px;
+    height: 186px;
     padding: 16px 20px;
   }
   .cover.pulse {
-    transform: rotateY(-5deg) scale(1.02);
+    transform: rotateY(-6deg) scale(1.025);
   }
-  /* Leather stitch */
-  .stitch {
+  /* Fine leather grain overlay via SVG noise */
+  .leather-grain {
     position: absolute;
-    inset: 8px;
-    border-radius: 11px;
-    border: 1.5px dashed rgba(255,255,255,0.22);
+    inset: 0;
+    opacity: 0.38;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
     pointer-events: none;
   }
+  .leather-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.02) 38%, rgba(0,0,0,0.28) 100%);
+    pointer-events: none;
+  }
+  /* Subtle embossed border line */
+  .leather-seam {
+    position: absolute;
+    inset: 9px;
+    border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+    pointer-events: none;
+  }
+
   /* Metal corners */
   .corner {
     position: absolute;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     border-style: solid;
     border-width: 0;
-    pointer-events: none;
-    transition: border-color 0.3s ease, filter 0.3s ease;
+    z-index: 3;
+    transition: border-color 0.3s ease;
   }
-  .corner.tl { top: -1px; left: -1px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 16px; }
-  .corner.tr { top: -1px; right: -1px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 16px; }
-  .corner.bl { bottom: -1px; left: -1px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 16px; }
-  .corner.br { bottom: -1px; right: -1px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 16px; }
+  .corner.tl { top: 0; left: 0; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: 14px; }
+  .corner.tr { top: 0; right: 0; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: 14px; }
+  .corner.bl { bottom: 0; left: 0; border-bottom-width: 5px; border-left-width: 5px; border-bottom-left-radius: 14px; }
+  .corner.br { bottom: 0; right: 0; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 14px; }
 
-  /* Metal styles */
-  .metal-silver .corner { border-color: #d8dee6; filter: drop-shadow(0 0 2px rgba(255,255,255,0.3)); }
-  .metal-gold .corner { border-color: #e4be6a; filter: drop-shadow(0 0 3px rgba(228,190,106,0.35)); }
-  .metal-black .corner { border-color: #4b505c; filter: drop-shadow(0 0 2px rgba(0,0,0,0.6)); }
+  .metal-silver .corner { border-color: #d6dde6; }
+  .metal-gold .corner { border-color: #e4be6a; }
+  .metal-black .corner { border-color: #464c59; }
 
   /* Brand emblem */
   .emblem {
-    margin-top: 16px;
-    min-width: 84px;
-    padding: 8px 14px;
+    position: relative;
+    z-index: 2;
+    margin-top: 14px;
+    min-width: 92px;
+    padding: 8px 16px;
     border-radius: 999px;
     text-align: center;
     font-weight: 800;
     font-size: 13px;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.8px;
     text-transform: uppercase;
-    transition: all 0.3s ease;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.5);
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.55);
   }
-  .cover.clutch .emblem { margin-top: 8px; }
+  .cover.clutch .emblem { margin-top: 6px; }
   .metal-silver .emblem {
-    background: linear-gradient(145deg, #f3f5f8 0%, #b4bcc8 48%, #e4e8ee 100%);
-    color: #15171c;
-    border: 1px solid #fff;
+    background: linear-gradient(145deg, #f8fafc 0%, #b3bcc8 50%, #e5e9f0 100%);
+    color: #14171f;
+    border: 1px solid #ffffff;
   }
   .metal-gold .emblem {
-    background: linear-gradient(145deg, #f9e3a4 0%, #c89738 50%, #f1d27d 100%);
-    color: #1c1507;
-    border: 1px solid #ffefc2;
+    background: linear-gradient(145deg, #fbe8b0 0%, #c49230 52%, #f1d37e 100%);
+    color: #1b1406;
+    border: 1px solid #fff2ca;
   }
   .metal-black .emblem {
-    background: linear-gradient(145deg, #3c414d 0%, #171920 55%, #2f333e 100%);
+    background: linear-gradient(145deg, #3c4250 0%, #161920 55%, #2e333f 100%);
     color: #e5e7eb;
-    border: 1px solid #596070;
+    border: 1px solid #5c6375;
   }
-  .emblem.hidden { opacity: 0; transform: scale(0.8); }
+  .emblem.hidden { opacity: 0; transform: scale(0.85); }
 
   /* Russian License Plate */
   .plate {
-    width: 176px;
+    position: relative;
+    z-index: 2;
+    width: 174px;
     height: 44px;
-    background: linear-gradient(180deg, #ffffff 0%, #eef1f5 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #edf0f4 100%);
     border-radius: 6px;
-    border: 2px solid #1a1c22;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.55), 0 0 0 2px rgba(255,255,255,0.18);
+    border: 2px solid #16181e;
     display: flex;
     align-items: stretch;
     color: #111;
     overflow: hidden;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     transition: box-shadow 0.3s ease;
   }
-  .cover.clutch .plate { margin-bottom: 6px; }
-  .metal-gold .plate { box-shadow: 0 6px 16px rgba(0,0,0,0.55), 0 0 0 2px #d4a853; }
-  .metal-silver .plate { box-shadow: 0 6px 16px rgba(0,0,0,0.55), 0 0 0 2px #cbd5e1; }
-  .metal-black .plate { box-shadow: 0 6px 16px rgba(0,0,0,0.6), 0 0 0 2px #475569; }
+  .cover.clutch .plate { margin-bottom: 4px; }
+  .metal-silver .plate { box-shadow: 0 8px 18px rgba(0,0,0,0.6), 0 0 0 2px #cbd5e1; }
+  .metal-gold .plate { box-shadow: 0 8px 18px rgba(0,0,0,0.6), 0 0 0 2px #d8ad56; }
+  .metal-black .plate { box-shadow: 0 8px 18px rgba(0,0,0,0.65), 0 0 0 2px #475569; }
 
   .plate-main {
     flex: 1;
@@ -212,13 +247,13 @@
     font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
     font-weight: 900;
     font-size: 21px;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
     padding: 0 4px;
     white-space: nowrap;
   }
   .plate-reg {
     width: 44px;
-    border-left: 1.5px solid #1a1c22;
+    border-left: 1.5px solid #16181e;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -238,7 +273,6 @@
     gap: 2px;
     font-size: 7px;
     font-weight: 800;
-    letter-spacing: 0.3px;
   }
   .flag {
     width: 11px;
@@ -251,9 +285,9 @@
     margin-top: 14px;
     display: flex;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--muted);
   }
   .stage-pill {
@@ -268,35 +302,25 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 18px;
-    padding: 15px;
-    margin-bottom: 12px;
+    padding: 14px;
+    margin-bottom: 11px;
   }
   .sec-title {
     font-size: 13px;
     font-weight: 700;
-    color: var(--text);
-    margin: 0 0 11px;
+    margin: 0 0 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-  .sec-step {
-    font-size: 11px;
-    color: var(--muted);
-    font-weight: 500;
-  }
+  .sec-step { font-size: 11px; color: var(--muted); font-weight: 500; }
 
-  /* PRODUCT GRID */
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .opt-card {
     background: var(--card2);
     border: 1.5px solid transparent;
     border-radius: 13px;
-    padding: 11px 10px;
+    padding: 10px;
     cursor: pointer;
     transition: all 0.2s ease;
     text-align: left;
@@ -304,70 +328,36 @@
   }
   .opt-card.active {
     border-color: var(--accent);
-    background: rgba(212, 168, 83, 0.1);
+    background: rgba(216, 173, 86, 0.11);
   }
-  .opt-name {
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.25;
-    margin-bottom: 4px;
-  }
-  .opt-desc {
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.25;
-    margin-bottom: 6px;
-  }
-  .opt-price {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--accent);
-  }
+  .opt-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .opt-desc { font-size: 11px; color: var(--muted); margin-bottom: 6px; line-height: 1.25; }
+  .opt-price { font-size: 13px; font-weight: 800; color: var(--accent); }
 
-  /* COLORS */
-  .colors-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  .colors-row { display: flex; gap: 10px; flex-wrap: wrap; }
   .swatch-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-size: 11px;
-    cursor: pointer;
-    padding: 2px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    background: none; border: none; color: var(--muted); font-size: 11px; cursor: pointer; padding: 2px;
   }
   .swatch-dot {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
+    width: 36px; height: 36px; border-radius: 50%;
     border: 2px solid rgba(255,255,255,0.16);
-    box-shadow: inset 0 2px 5px rgba(255,255,255,0.18), 0 4px 10px rgba(0,0,0,0.4);
+    box-shadow: inset 0 2px 5px rgba(255,255,255,0.18), 0 4px 10px rgba(0,0,0,0.45);
     transition: transform 0.2s ease, border-color 0.2s ease;
   }
   .swatch-btn.active { color: var(--text); font-weight: 600; }
   .swatch-btn.active .swatch-dot {
     border-color: var(--accent);
     transform: scale(1.1);
-    box-shadow: 0 0 0 3px rgba(212,168,83,0.25);
+    box-shadow: 0 0 0 3px rgba(216,173,86,0.25);
   }
 
-  /* CHIPS */
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
   .chip {
     background: var(--card2);
     border: 1.5px solid var(--border);
     color: var(--text);
-    padding: 7px 12px;
+    padding: 7px 11px;
     border-radius: 10px;
     font-size: 12px;
     font-weight: 600;
@@ -380,225 +370,162 @@
     color: #fff;
   }
 
-  /* INPUTS */
-  .plate-inputs {
-    display: grid;
-    grid-template-columns: 1fr 86px;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .field-label {
-    font-size: 11px;
-    color: var(--muted);
-    margin: 10px 0 5px;
-    display: block;
-  }
+  .field-label { font-size: 11px; color: var(--muted); margin: 10px 0 5px; display: block; }
+  .plate-inputs { display: grid; grid-template-columns: 1fr 84px; gap: 8px; }
   input[type="text"] {
     width: 100%;
-    background: #0f1116;
+    background: #0d0f14;
     border: 1.5px solid var(--border);
     border-radius: 11px;
     color: var(--text);
-    padding: 11px 12px;
+    padding: 10px 12px;
     font-size: 15px;
     font-weight: 600;
     outline: none;
-    transition: border-color 0.2s ease;
   }
-  input[type="text"]:focus {
-    border-color: var(--accent);
-  }
-  .plate-num-input {
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    text-align: center;
-  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  .plate-num-input { text-transform: uppercase; letter-spacing: 1.4px; text-align: center; }
 
-  /* EXTRAS */
   .extra-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 12px;
-    background: var(--card2);
-    border: 1.5px solid transparent;
-    border-radius: 12px;
-    margin-bottom: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; background: var(--card2); border: 1.5px solid transparent;
+    border-radius: 12px; margin-bottom: 8px; cursor: pointer;
   }
   .extra-item:last-child { margin-bottom: 0; }
-  .extra-item.active {
-    border-color: var(--accent);
-    background: rgba(212,168,83,0.08);
-  }
-  .extra-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .extra-item.active { border-color: var(--accent); background: rgba(216,173,86,0.08); }
+  .extra-left { display: flex; align-items: center; gap: 10px; }
   .check-box {
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-    border: 1.5px solid var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 800;
-    color: #0b0c0f;
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--muted);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #0b0d11;
   }
-  .extra-item.active .check-box {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
+  .extra-item.active .check-box { background: var(--accent); border-color: var(--accent); }
   .extra-name { font-size: 13px; font-weight: 600; }
   .extra-price { font-size: 12px; font-weight: 700; color: var(--accent); }
 
   /* STICKY FOOTER */
   .footer-bar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(15, 17, 22, 0.94);
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(14, 16, 20, 0.96);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
-    padding: 12px 16px;
-    z-index: 20;
+    padding: 11px 14px;
+    z-index: 25;
   }
   .footer-inner {
-    max-width: 480px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    max-width: 460px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .total-box {
-    display: flex;
-    flex-direction: column;
-  }
+  .total-box { display: flex; flex-direction: column; }
   .total-lbl { font-size: 11px; color: var(--muted); }
-  .total-val { font-size: 20px; font-weight: 800; color: #fff; }
+  .total-val { font-size: 20px; font-weight: 800; }
   .cta-btn {
     flex: 1;
-    background: linear-gradient(135deg, #e5bd67 0%, #c69233 100%);
-    color: #14110a;
+    background: linear-gradient(135deg, #2688eb 0%, #1a6fd1 100%);
+    color: #fff;
     border: none;
-    border-radius: 14px;
-    padding: 14px 16px;
+    border-radius: 13px;
+    padding: 13px 16px;
     font-size: 14px;
-    font-weight: 800;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(212,168,83,0.3);
+    box-shadow: 0 8px 22px rgba(38, 136, 235, 0.35);
+    transition: transform 0.15s ease, opacity 0.2s ease;
   }
   .cta-btn:active { transform: scale(0.98); }
 
-  /* MODAL */
+  /* AUTO-SEND SUCCESS MODAL */
   .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.78);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 50;
-    padding: 12px;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.82);
+    backdrop-filter: blur(8px);
+    display: none; align-items: flex-end; justify-content: center;
+    z-index: 60; padding: 12px;
   }
   .modal-bg.open { display: flex; }
   .modal {
-    width: 100%;
-    max-width: 460px;
-    background: #161820;
+    width: 100%; max-width: 440px;
+    background: #171a22;
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 22px;
     padding: 20px 16px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.75);
   }
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
+  .status-banner {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 15px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
   }
-  .modal-title { font-size: 16px; font-weight: 800; }
-  .close-btn {
-    background: rgba(255,255,255,0.08);
-    border: none;
-    color: #fff;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    font-size: 16px;
-    cursor: pointer;
+  .status-icon {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--green); color: #052e16;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; flex-shrink: 0;
+  }
+  .status-title { font-size: 14px; font-weight: 800; color: #fff; }
+  .status-sub { font-size: 12px; color: #bbf7d0; margin-top: 2px; }
+
+  .mgr-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--muted); margin-bottom: 7px;
   }
   .summary-box {
     background: #0d0f14;
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 13px;
+    border-left: 3px solid var(--vk);
+    border-radius: 12px;
+    padding: 12px 13px;
     font-size: 13px;
     line-height: 1.55;
     white-space: pre-line;
     color: #e5e7eb;
     margin-bottom: 14px;
   }
-  .modal-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .vk-btn {
-    display: block;
-    text-align: center;
-    text-decoration: none;
-    background: #0077ff;
-    color: #fff;
-    padding: 13px;
-    border-radius: 13px;
-    font-weight: 700;
-    font-size: 14px;
-    border: none;
-    cursor: pointer;
-  }
-  .copy-btn {
+  .done-btn {
+    width: 100%;
     background: var(--card2);
-    color: var(--text);
+    color: #fff;
     border: 1px solid var(--border);
-    padding: 11px;
-    border-radius: 13px;
-    font-weight: 600;
-    font-size: 13px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
   }
   .demo-note {
     text-align: center;
     font-size: 11px;
     color: var(--muted);
-    margin-top: 12px;
-    line-height: 1.45;
+    margin-top: 10px;
+    line-height: 1.4;
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="header">
-    <div class="brand">
-      <div class="brand-title">Эксклюзивные подарки авто</div>
-      <div class="brand-sub">Соберите обложку с вашим номером за 30 секунд</div>
-    </div>
-    <div class="demo-badge">Живой пример</div>
-  </div>
 
-  <!-- LIVE PREVIEW -->
+<div class="vk-topbar">
+  <div class="vk-topbar-inner">
+    <div class="vk-title-wrap">
+      <div class="vk-avatar">ЭП</div>
+      <div>
+        <div class="vk-name">Эксклюзивные подарки авто</div>
+        <div class="vk-sub">Мини-приложение ВКонтакте</div>
+      </div>
+    </div>
+    <div class="vk-pill">ВКонтакте</div>
+  </div>
+</div>
+
+<div class="wrap">
   <div class="stage">
-    <div class="stage-label">Предпросмотр изделия в реальном времени</div>
+    <div class="stage-label">Живой предпросмотр изделия</div>
     <div class="cover-wrap">
       <div id="cover" class="cover metal-silver">
-        <div class="stitch"></div>
+        <div class="leather-grain"></div>
+        <div class="leather-sheen"></div>
+        <div class="leather-seam"></div>
         <div class="corner tl"></div>
         <div class="corner tr"></div>
         <div class="corner bl"></div>
@@ -616,61 +543,61 @@
       </div>
     </div>
     <div class="stage-caption">
-      <span id="capProduct" class="stage-pill">Обложка под автодокументы</span>
+      <span id="capProduct" class="stage-pill">Под автодокументы</span>
       <span id="capLeather" class="stage-pill">Чёрная кожа</span>
       <span id="capMetal" class="stage-pill">Серебро</span>
     </div>
   </div>
 
-  <!-- STEP 1: PRODUCT -->
+  <!-- STEP 1 -->
   <div class="section">
-    <div class="sec-title">1. Выберите изделие <span class="sec-step">натуральная кожа</span></div>
+    <div class="sec-title">1. Изделие из натуральной кожи</div>
     <div class="grid-2" id="productGrid">
-      <button class="opt-card active" data-name="Обложка под автодокументы" data-price="1990" data-shape="vertical">
-        <div class="opt-name">Обложка авто</div>
-        <div class="opt-desc">Права, СТС, страховка, карты</div>
-        <div class="opt-price">1 990 ₽</div>
+      <button class="opt-card active" data-name="Обложка под автодокументы" data-price="1790" data-shape="vertical">
+        <div class="opt-name">Под автодокументы</div>
+        <div class="opt-desc">Права, СТС, карты</div>
+        <div class="opt-price">1 790 ₽</div>
       </button>
-      <button class="opt-card" data-name="Портмоне 2-в-1 (авто + паспорт)" data-price="2990" data-shape="vertical">
+      <button class="opt-card" data-name="Обложка на паспорт" data-price="1590" data-shape="vertical">
+        <div class="opt-name">На паспорт</div>
+        <div class="opt-desc">Натуральная кожа</div>
+        <div class="opt-price">1 590 ₽</div>
+      </button>
+      <button class="opt-card" data-name="Портмоне 2-в-1 (авто + паспорт)" data-price="2790" data-shape="vertical">
         <div class="opt-name">Портмоне 2-в-1</div>
-        <div class="opt-desc">Автодокументы, паспорт, купюры</div>
-        <div class="opt-price">2 990 ₽</div>
+        <div class="opt-desc">Авто, паспорт, купюры</div>
+        <div class="opt-price">2 790 ₽</div>
       </button>
-      <button class="opt-card" data-name="Индивидуальный клатч" data-price="3990" data-shape="clutch">
+      <button class="opt-card" data-name="Индивидуальный клатч" data-price="3690" data-shape="clutch">
         <div class="opt-name">Клатч-органайзер</div>
-        <div class="opt-desc">Все документы, карты, телефон</div>
-        <div class="opt-price">3 990 ₽</div>
-      </button>
-      <button class="opt-card" data-name="Подарочный набор (обложка + брелок + коробка)" data-price="3490" data-shape="vertical">
-        <div class="opt-name">Подарочный набор</div>
-        <div class="opt-desc">Обложка + брелок + коробка</div>
-        <div class="opt-price">3 490 ₽</div>
+        <div class="opt-desc">Все документы + телефон</div>
+        <div class="opt-price">3 690 ₽</div>
       </button>
     </div>
   </div>
 
-  <!-- STEP 2: LEATHER & METAL -->
+  <!-- STEP 2 -->
   <div class="section">
     <div class="sec-title">2. Цвет кожи и фурнитура</div>
     <div class="colors-row" id="leatherRow">
-      <button class="swatch-btn active" data-leather="Чёрная кожа" data-bg="#18191d">
-        <span class="swatch-dot" style="background:#18191d"></span>Чёрная
+      <button class="swatch-btn active" data-leather="Чёрная кожа" data-bg="#17181c">
+        <span class="swatch-dot" style="background:#17181c"></span>Чёрная
       </button>
-      <button class="swatch-btn" data-leather="Коньячная кожа" data-bg="#6b3a1e">
-        <span class="swatch-dot" style="background:#6b3a1e"></span>Коньяк
+      <button class="swatch-btn" data-leather="Коньячная кожа" data-bg="#67371b">
+        <span class="swatch-dot" style="background:#67371b"></span>Коньяк
       </button>
-      <button class="swatch-btn" data-leather="Тёмно-синяя кожа" data-bg="#172844">
-        <span class="swatch-dot" style="background:#172844"></span>Синяя
+      <button class="swatch-btn" data-leather="Тёмно-синяя кожа" data-bg="#162742">
+        <span class="swatch-dot" style="background:#162742"></span>Синяя
       </button>
-      <button class="swatch-btn" data-leather="Бордовая кожа" data-bg="#5a1824">
-        <span class="swatch-dot" style="background:#5a1824"></span>Бордо
+      <button class="swatch-btn" data-leather="Бордовая кожа" data-bg="#561622">
+        <span class="swatch-dot" style="background:#561622"></span>Бордо
       </button>
-      <button class="swatch-btn" data-leather="Графитовая кожа" data-bg="#30343c">
-        <span class="swatch-dot" style="background:#30343c"></span>Графит
+      <button class="swatch-btn" data-leather="Графитовая кожа" data-bg="#2e323a">
+        <span class="swatch-dot" style="background:#2e323a"></span>Графит
       </button>
     </div>
 
-    <span class="field-label">Цвет шильда и уголков</span>
+    <span class="field-label">Фурнитура и уголки</span>
     <div class="chips" id="metalRow">
       <button class="chip active" data-metal="metal-silver" data-label="Серебро">Серебро</button>
       <button class="chip" data-metal="metal-gold" data-label="Золото">Золото</button>
@@ -678,9 +605,9 @@
     </div>
   </div>
 
-  <!-- STEP 3: CAR BRAND & PLATE -->
+  <!-- STEP 3 -->
   <div class="section">
-    <div class="sec-title">3. Марка авто и госномер <span class="sec-step">меняется на макете</span></div>
+    <div class="sec-title">3. Марка авто и госномер <span class="sec-step">сразу на макете</span></div>
     <div class="chips" id="brandRow">
       <button class="chip active" data-brand="BMW">BMW</button>
       <button class="chip" data-brand="MERCEDES">Mercedes</button>
@@ -688,76 +615,66 @@
       <button class="chip" data-brand="TOYOTA">Toyota</button>
       <button class="chip" data-brand="LADA">Lada</button>
       <button class="chip" data-brand="KIA">Kia</button>
-      <button class="chip" data-brand="GEELY">Geely</button>
       <button class="chip" data-brand="">Без марки</button>
     </div>
 
-    <span class="field-label">Или введите свою марку</span>
-    <input type="text" id="customBrand" placeholder="Например: Lexus, Skoda, Volkswagen...">
-
-    <span class="field-label">Госномер авто и регион (проверьте символы на макете сверху)</span>
+    <span class="field-label">Госномер и регион (клиент сразу сверяет символы)</span>
     <div class="plate-inputs">
-      <input type="text" id="plateInput" class="plate-num-input" value="А 777 АА" maxlength="10" placeholder="А 777 АА">
-      <input type="text" id="regInput" class="plate-num-input" value="77" maxlength="3" placeholder="77">
+      <input type="text" id="plateInput" class="plate-num-input" value="А 777 АА" maxlength="10">
+      <input type="text" id="regInput" class="plate-num-input" value="77" maxlength="3">
     </div>
   </div>
 
-  <!-- STEP 4: EXTRAS -->
+  <!-- STEP 4 -->
   <div class="section">
-    <div class="sec-title">4. Дополнения к заказу</div>
+    <div class="sec-title">4. Дополнения</div>
     <div class="extra-item" data-extra="Брелок с госномером" data-price="690">
       <div class="extra-left"><span class="check-box"></span><span class="extra-name">Брелок с этим же номером</span></div>
       <span class="extra-price">+690 ₽</span>
     </div>
-    <div class="extra-item" data-extra="Подарочная деревянная коробка" data-price="590">
+    <div class="extra-item" data-extra="Подарочная коробка" data-price="590">
       <div class="extra-left"><span class="check-box"></span><span class="extra-name">Подарочная деревянная коробка</span></div>
       <span class="extra-price">+590 ₽</span>
-    </div>
-    <div class="extra-item" data-extra="Гравировка пожелания внутри" data-price="490">
-      <div class="extra-left"><span class="check-box"></span><span class="extra-name">Гравировка имени / пожелания внутри</span></div>
-      <span class="extra-price">+490 ₽</span>
     </div>
   </div>
 
   <div class="demo-note">
-    Это демонстрационный черновик для «Эксклюзивные подарки для автолюбителей».<br>
-    Реальные фото ваших изделий, точный прайс, каталог и автоотправка заявок прямо в сообщения ВК настраиваются под вас.
+    Демо-макет конструктора ВКонтакте. В боевой версии подставляются реальные фото изделий и настраивается автоотправка заявок через VK API.
   </div>
 </div>
 
-<!-- STICKY BOTTOM BAR -->
 <div class="footer-bar">
   <div class="footer-inner">
     <div class="total-box">
-      <span class="total-lbl">Примерно</span>
-      <span id="totalPrice" class="total-val">1 990 ₽</span>
+      <span class="total-lbl">Итого</span>
+      <span id="totalPrice" class="total-val">1 790 ₽</span>
     </div>
-    <button id="openSummary" class="cta-btn">Оформить заявку →</button>
+    <button id="sendBtn" class="cta-btn">Отправить заявку в ВК</button>
   </div>
 </div>
 
-<!-- SUMMARY MODAL -->
 <div id="modalBg" class="modal-bg">
   <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title">Готовая заявка для менеджера</div>
-      <button id="closeModal" class="close-btn">×</button>
+    <div class="status-banner">
+      <div class="status-icon">✓</div>
+      <div>
+        <div class="status-title">Заявка #1042 отправлена в ВК</div>
+        <div class="status-sub">Менеджер получил все параметры автоматом</div>
+      </div>
     </div>
+    <div class="mgr-label">Что пришло менеджеру в сообщения сообщества:</div>
     <div id="summaryText" class="summary-box"></div>
-    <div class="modal-actions">
-      <button id="sendVkBtn" class="vk-btn">Скопировать и открыть диалог ВКонтакте</button>
-      <button id="copyOnlyBtn" class="copy-btn">Просто скопировать текст заявки</button>
-    </div>
+    <button id="closeModal" class="done-btn">Готово</button>
   </div>
 </div>
 
 <script>
   const state = {
     product: "Обложка под автодокументы",
-    basePrice: 1990,
+    basePrice: 1790,
     shape: "vertical",
     leather: "Чёрная кожа",
-    leatherBg: "#18191d",
+    leatherBg: "#17181c",
     metalClass: "metal-silver",
     metalLabel: "Серебро",
     brand: "BMW",
@@ -801,7 +718,6 @@
     totalEl.textContent = fmtPrice(state.basePrice + extrasSum);
   }
 
-  // Products
   document.querySelectorAll("#productGrid .opt-card").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#productGrid .opt-card").forEach(b => b.classList.remove("active"));
@@ -814,7 +730,6 @@
     });
   });
 
-  // Leather
   document.querySelectorAll("#leatherRow .swatch-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#leatherRow .swatch-btn").forEach(b => b.classList.remove("active"));
@@ -826,7 +741,6 @@
     });
   });
 
-  // Metal
   document.querySelectorAll("#metalRow .chip").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#metalRow .chip").forEach(b => b.classList.remove("active"));
@@ -838,35 +752,19 @@
     });
   });
 
-  // Brand chips
-  const customBrandInput = document.getElementById("customBrand");
   document.querySelectorAll("#brandRow .chip").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("#brandRow .chip").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      customBrandInput.value = "";
       state.brand = btn.dataset.brand;
       render();
       pulseCover();
     });
   });
-  customBrandInput.addEventListener("input", () => {
-    document.querySelectorAll("#brandRow .chip").forEach(b => b.classList.remove("active"));
-    state.brand = customBrandInput.value;
-    render();
-  });
 
-  // Plate inputs
-  document.getElementById("plateInput").addEventListener("input", e => {
-    state.plate = e.target.value;
-    render();
-  });
-  document.getElementById("regInput").addEventListener("input", e => {
-    state.reg = e.target.value;
-    render();
-  });
+  document.getElementById("plateInput").addEventListener("input", e => { state.plate = e.target.value; render(); });
+  document.getElementById("regInput").addEventListener("input", e => { state.reg = e.target.value; render(); });
 
-  // Extras
   document.querySelectorAll(".extra-item").forEach(el => {
     el.addEventListener("click", () => {
       el.classList.toggle("active");
@@ -884,59 +782,35 @@
     });
   });
 
-  function buildOrderText() {
-    const extrasSum = state.extras.reduce((s, e) => s + e.price, 0);
-    const total = fmtPrice(state.basePrice + extrasSum);
-    const extrasLine = state.extras.length ? state.extras.map(e => e.name).join(", ") : "без дополнений";
-    const brandLine = state.brand.trim() ? state.brand.trim().toUpperCase() : "без марки";
-    const plateLine = (state.plate.trim() || "А 777 АА").toUpperCase() + " | " + (state.reg.trim() || "77");
-    return [
-      "Здравствуйте! Собрал заказ в конструкторе:",
-      "• Изделие: " + state.product,
-      "• Кожа: " + state.leather,
-      "• Фурнитура: " + state.metalLabel,
-      "• Марка авто: " + brandLine,
-      "• Госномер: " + plateLine,
-      "• Допы: " + extrasLine,
-      "• Ориентир по сумме: " + total
-    ].join("\n");
-  }
-
+  const sendBtn = document.getElementById("sendBtn");
   const modalBg = document.getElementById("modalBg");
   const summaryEl = document.getElementById("summaryText");
 
-  document.getElementById("openSummary").addEventListener("click", () => {
-    summaryEl.textContent = buildOrderText();
-    modalBg.classList.add("open");
-  });
-  document.getElementById("closeModal").addEventListener("click", () => {
-    modalBg.classList.remove("open");
-  });
-  modalBg.addEventListener("click", e => {
-    if (e.target === modalBg) modalBg.classList.remove("open");
-  });
-
-  function copyText(txt) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(txt).catch(() => {});
-    }
-    return Promise.resolve();
-  }
-
-  document.getElementById("copyOnlyBtn").addEventListener("click", () => {
-    const btn = document.getElementById("copyOnlyBtn");
-    copyText(buildOrderText()).then(() => {
-      btn.textContent = "Скопировано! Можно вставлять в чат ✓";
-      setTimeout(() => btn.textContent = "Просто скопировать текст заявки", 2500);
-    });
+  sendBtn.addEventListener("click", () => {
+    sendBtn.textContent = "Отправляем в ВК...";
+    sendBtn.style.opacity = "0.75";
+    setTimeout(() => {
+      const extrasSum = state.extras.reduce((s, e) => s + e.price, 0);
+      const total = fmtPrice(state.basePrice + extrasSum);
+      const extrasLine = state.extras.length ? state.extras.map(e => e.name).join(", ") : "нет";
+      const brandLine = state.brand.trim() ? state.brand.trim().toUpperCase() : "без марки";
+      const plateLine = (state.plate.trim() || "А 777 АА").toUpperCase() + " | " + (state.reg.trim() || "77");
+      summaryEl.textContent = [
+        "Новая заявка #1042 из конструктора ВК",
+        "Изделие: " + state.product,
+        "Кожа: " + state.leather + " (" + state.metalLabel + ")",
+        "Марка авто: " + brandLine,
+        "Госномер: " + plateLine,
+        "Допы: " + extrasLine,
+        "Сумма: " + total
+      ].join("\n");
+      sendBtn.textContent = "Отправить заявку в ВК";
+      sendBtn.style.opacity = "1";
+      modalBg.classList.add("open");
+    }, 650);
   });
 
-  document.getElementById("sendVkBtn").addEventListener("click", () => {
-    copyText(buildOrderText()).finally(() => {
-      window.open("https://vk.me/oblozhki_lux", "_blank");
-    });
-  });
-
+  document.getElementById("closeModal").addEventListener("click", () => modalBg.classList.remove("open"));
   render();
 </script>
 </body>
