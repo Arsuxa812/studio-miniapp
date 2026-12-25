@@ -1,0 +1,97 @@
+name: Build EGE Russian APK & Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ege_rus/**'
+      - '.github/workflows/build-ege-mobile.yml'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Capacitor Android
+        run: |
+          mkdir -p mobile_build
+          cp -r ege_rus mobile_build/www
+          cd mobile_build
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "ЕГЭ Русский" "com.arsuxa.egerus" --web-dir=www
+          npx cap add android
+          npx cap sync android
+          # Copy app icon into mipmap folders
+          for d in android/app/src/main/res/mipmap-*; do
+            if [ -f "$d/ic_launcher.png" ]; then cp www/icon-192.png "$d/ic_launcher.png"; fi
+            if [ -f "$d/ic_launcher_round.png" ]; then cp www/icon-192.png "$d/ic_launcher_round.png"; fi
+            if [ -f "$d/ic_launcher_foreground.png" ]; then cp www/icon-192.png "$d/ic_launcher_foreground.png"; fi
+          done
+
+      - name: Build Debug APK
+        run: |
+          cd mobile_build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../ege-rus-2027.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ege-rus-android-apk
+          path: ege-rus-2027.apk
+
+  build-ios-unsigned:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Capacitor iOS
+        run: |
+          mkdir -p mobile_build
+          cp -r ege_rus mobile_build/www
+          cd mobile_build
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
+          npx cap init "ЕГЭ Русский" "com.arsuxa.egerus" --web-dir=www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build Unsigned IPA
+        run: |
+          cd mobile_build/ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr ../../../ege-rus-2027-unsigned.ipa Payload
+
+      - name: Upload Unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ege-rus-ios-ipa
+          path: ege-rus-2027-unsigned.ipa
