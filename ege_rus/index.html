@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ЕГЭ Русский · Тренажёр</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">ЕГЭ 2026</span>
+        <span class="brand-title">Русский · Блиц</span>
+      </div>
+      <div class="stats-pills">
+        <span class="pill pill-streak" id="pillStreak">🔥 0</span>
+        <span class="pill pill-xp" id="pillXp">⚡ 0 XP</span>
+      </div>
+    </header>
+
+    <main id="screenHome" class="screen active">
+      <section class="hero-card">
+        <div class="hero-tag">Как ПДД, только без духоты</div>
+        <h1>Задрочи тестовую часть за 3 минуты в день</h1>
+        <p class="hero-sub">Нажал ответ → сразу увидел правило «почему так». Ошибки автоматически уходят на повтор.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btnMix">▶ Быстрый микс (10)</button>
+          <button class="btn btn-blitz" id="btnBlitz">⚡ Блиц 60 сек</button>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <h2>Задания ЕГЭ</h2>
+        <span class="muted" id="totalQuestionsLabel">52 задания</span>
+      </div>
+      <div class="topics-grid" id="topicsGrid"></div>
+    </main>
+
+    <main id="screenQuiz" class="screen">
+      <div class="quiz-top">
+        <button class="icon-btn" id="btnBackHome">← Назад</button>
+        <div class="quiz-meta">
+          <span id="quizModeLabel">Микс</span>
+          <span id="quizCounter">1 / 10</span>
+        </div>
+        <span class="timer-pill hidden" id="quizTimer">60с</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="quizProgress"></div>
+      </div>
+
+      <div class="question-card">
+        <div class="q-topic-tag" id="qTopicTag">№4 Ударения</div>
+        <div class="q-text" id="qText"></div>
+      </div>
+
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="rule-card hidden" id="ruleCard">
+        <div class="rule-badge" id="ruleBadge">Верно!</div>
+        <div class="rule-title">Почему так:</div>
+        <div class="rule-text" id="ruleText"></div>
+        <button class="btn btn-primary btn-full" id="btnNext">Дальше →</button>
+      </div>
+    </main>
+
+    <main id="screenResult" class="screen">
+      <div class="result-card">
+        <div class="result-emoji" id="resEmoji">🔥</div>
+        <h2 id="resTitle">Раунд пройден!</h2>
+        <div class="result-score" id="resScore">8 / 10</div>
+        <p class="result-sub" id="resSub">+80 XP · Точность 80%</p>
+        <div class="result-actions">
+          <button class="btn btn-primary btn-full" id="btnRetry">Ещё раунд</button>
+          <button class="btn btn-ghost btn-full" id="btnResultHome">На главную</button>
+        </div>
+      </div>
+    </main>
+
+    <main id="screenMistakes" class="screen">
+      <div class="section-head">
+        <h2>Работа над ошибками</h2>
+        <span class="muted" id="mistakesCountLabel">0 шт.</span>
+      </div>
+      <div id="mistakesContainer"></div>
+    </main>
+
+    <main id="screenProgress" class="screen">
+      <div class="section-head">
+        <h2>Твой прогресс</h2>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiSolved">0</div>
+          <div class="kpi-lbl">Решено</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiAcc">0%</div>
+          <div class="kpi-lbl">Точность</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiXp">0</div>
+          <div class="kpi-lbl">Опыт XP</div>
+        </div>
+      </div>
+      <div class="section-head">
+        <h2>Освоение по номерам</h2>
+      </div>
+      <div class="mastery-list" id="masteryList"></div>
+      <button class="btn btn-danger btn-full" id="btnReset">Сбросить прогресс</button>
+    </main>
+
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="Home">
+        <span class="nav-ico">🎯</span>
+        <span>Тренажёр</span>
+      </button>
+      <button class="nav-item" data-tab="Mistakes">
+        <span class="nav-ico">🛠️</span>
+        <span>Ошибки <b id="navMistakeBadge" class="badge hidden">0</b></span>
+      </button>
+      <button class="nav-item" data-tab="Progress">
+        <span class="nav-ico">📊</span>
+        <span>Прогресс</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
