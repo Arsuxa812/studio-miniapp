@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ЕГЭ Русский · Тренажёр</title>
+  <title>ЕГЭ Русский 2027 · КИМ Тренажёр</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0d1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,8 +17,8 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">ЕГЭ 2026</span>
-        <span class="brand-title">Русский · Блиц</span>
+        <span class="brand-badge">КИМ ФИПИ</span>
+        <span class="brand-title">ЕГЭ Русский 2027</span>
       </div>
       <div class="stats-pills">
         <span class="pill pill-streak" id="pillStreak">🔥 0</span>
@@ -28,18 +28,18 @@
 
     <main id="screenHome" class="screen active">
       <section class="hero-card">
-        <div class="hero-tag">Как ПДД, только без духоты</div>
-        <h1>Задрочи тестовую часть за 3 минуты в день</h1>
-        <p class="hero-sub">Нажал ответ → сразу увидел правило «почему так». Ошибки автоматически уходят на повтор.</p>
+        <div class="hero-tag">Точный формат КИМ · 1 000+ вариантов</div>
+        <h1>Решай как в настоящем КИМе, только быстро и с телефона</h1>
+        <p class="hero-sub">Мультивыбор цифр 1–5 как в бланке ЕГЭ, база ФИПИ (№4–№20) и мгновенный разбор каждой строчки.</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" id="btnMix">▶ Быстрый микс (10)</button>
-          <button class="btn btn-blitz" id="btnBlitz">⚡ Блиц 60 сек</button>
+          <button class="btn btn-primary" id="btnExam">📝 Вариант КИМ (12)</button>
+          <button class="btn btn-blitz" id="btnMix">⚡ Микс (10)</button>
         </div>
       </section>
 
       <div class="section-head">
-        <h2>Задания ЕГЭ</h2>
-        <span class="muted" id="totalQuestionsLabel">52 задания</span>
+        <h2>Номера заданий КИМ</h2>
+        <span class="muted">12 номеров · ∞ генерация</span>
       </div>
       <div class="topics-grid" id="topicsGrid"></div>
     </main>
@@ -48,25 +48,31 @@
       <div class="quiz-top">
         <button class="icon-btn" id="btnBackHome">← Назад</button>
         <div class="quiz-meta">
-          <span id="quizModeLabel">Микс</span>
+          <span id="quizModeLabel">КИМ</span>
           <span id="quizCounter">1 / 10</span>
         </div>
-        <span class="timer-pill hidden" id="quizTimer">60с</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="quizProgress"></div>
       </div>
 
       <div class="question-card">
-        <div class="q-topic-tag" id="qTopicTag">№4 Ударения</div>
+        <div class="q-header-row">
+          <span class="q-topic-tag" id="qTopicTag">Задание №4</span>
+          <span class="q-type-tag" id="qTypeTag">Несколько ответов</span>
+        </div>
         <div class="q-text" id="qText"></div>
+        <div class="q-context hidden" id="qContext"></div>
       </div>
 
       <div class="options-list" id="optionsList"></div>
 
+      <button class="btn btn-primary btn-full hidden" id="btnCheck">Проверить ответ</button>
+
       <div class="rule-card hidden" id="ruleCard">
         <div class="rule-badge" id="ruleBadge">Верно!</div>
-        <div class="rule-title">Почему так:</div>
+        <div class="rule-answer" id="ruleAnswer"></div>
+        <div class="rule-title">Разбор по строчкам:</div>
         <div class="rule-text" id="ruleText"></div>
         <button class="btn btn-primary btn-full" id="btnNext">Дальше →</button>
       </div>
@@ -75,11 +81,11 @@
     <main id="screenResult" class="screen">
       <div class="result-card">
         <div class="result-emoji" id="resEmoji">🔥</div>
-        <h2 id="resTitle">Раунд пройден!</h2>
-        <div class="result-score" id="resScore">8 / 10</div>
-        <p class="result-sub" id="resSub">+80 XP · Точность 80%</p>
+        <h2 id="resTitle">Вариант решён!</h2>
+        <div class="result-score" id="resScore">10 / 12</div>
+        <p class="result-sub" id="resSub">+150 XP · Точность 83%</p>
         <div class="result-actions">
-          <button class="btn btn-primary btn-full" id="btnRetry">Ещё раунд</button>
+          <button class="btn btn-primary btn-full" id="btnRetry">Сгенерировать новый вариант</button>
           <button class="btn btn-ghost btn-full" id="btnResultHome">На главную</button>
         </div>
       </div>
@@ -100,7 +106,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-val" id="kpiSolved">0</div>
-          <div class="kpi-lbl">Решено</div>
+          <div class="kpi-lbl">Решено КИМ</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val" id="kpiAcc">0%</div>
@@ -112,7 +118,7 @@
         </div>
       </div>
       <div class="section-head">
-        <h2>Освоение по номерам</h2>
+        <h2>Статистика по номерам КИМ</h2>
       </div>
       <div class="mastery-list" id="masteryList"></div>
       <button class="btn btn-danger btn-full" id="btnReset">Сбросить прогресс</button>
@@ -121,7 +127,7 @@
     <nav class="bottom-nav" id="bottomNav">
       <button class="nav-item active" data-tab="Home">
         <span class="nav-ico">🎯</span>
-        <span>Тренажёр</span>
+        <span>КИМ</span>
       </button>
       <button class="nav-item" data-tab="Mistakes">
         <span class="nav-ico">🛠️</span>
