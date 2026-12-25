@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TaKi_CRAFT — Конструктор заказа</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card2: #20242e;
+      --border: rgba(255,255,255,0.09);
+      --text: #f3f5f8;
+      --muted: #969eae;
+      --accent: #ff7a45;
+      --accent-soft: rgba(255,122,69,0.16);
+      --green: #38d39f;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.4;
+      padding: 14px 14px 105px;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; }
+
+    .header {
+      background: linear-gradient(140deg, #1d222d, #14171f);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .badge {
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid rgba(255,122,69,0.35);
+      padding: 4px 10px; border-radius: 999px; letter-spacing: 0.03em;
+    }
+    .vk-pill { font-size: 11px; color: var(--muted); }
+    h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .sub { font-size: 13px; color: var(--muted); }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--card); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: none; border-radius: 10px; padding: 11px 8px;
+      background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active { background: var(--accent); color: #120d0a; }
+
+    .section {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .sec-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #dbe1eb; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--card2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s ease;
+    }
+    .chip.active {
+      background: var(--accent-soft); border-color: var(--accent); color: #ffd4c2;
+    }
+
+    .upload-box {
+      border: 1.5px dashed rgba(255,122,69,0.45);
+      border-radius: 14px; padding: 14px; text-align: center;
+      background: rgba(255,122,69,0.05); cursor: pointer; display: block;
+    }
+    .upload-box input { display: none; }
+    .upload-title { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .upload-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .preview-img {
+      margin-top: 10px; max-height: 150px; max-width: 100%;
+      border-radius: 10px; display: none; border: 1px solid var(--border);
+    }
+
+    textarea, input[type="text"] {
+      width: 100%; background: var(--card2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    textarea:focus, input[type="text"]:focus { border-color: var(--accent); }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .sticky-bar {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+      width: 100%; max-width: 440px;
+      background: rgba(15,17,21,0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .price-box .p-lbl { font-size: 11px; color: var(--muted); }
+    .price-box .p-val { font-size: 19px; font-weight: 800; color: var(--green); }
+    .cta-btn {
+      flex: 1; border: none; border-radius: 13px; padding: 13px 16px;
+      background: var(--accent); color: #120d0a;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .cta-btn:active { transform: scale(0.98); }
+
+    /* Modal showing what lands in master's VK inbox */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 410px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+    }
+    .modal h2 { font-size: 17px; margin-bottom: 6px; color: var(--green); }
+    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .order-preview {
+      background: #0d1016; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-size: 13px; white-space: pre-wrap; color: #e5eaf2;
+      margin-bottom: 14px; max-height: 260px; overflow-y: auto;
+    }
+    .modal-btn {
+      width: 100%; border: none; border-radius: 12px; padding: 12px;
+      background: var(--card2); color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand-row">
+        <span class="badge">TaKi_CRAFT · Демо</span>
+        <span class="vk-pill">Мини-конструктор заявки</span>
+      </div>
+      <h1>Собери свой кастом за 30 секунд</h1>
+      <p class="sub">Выберите ковёр или вышивку, прикрепите фото питомца или идеи — мастер сразу получит готовое ТЗ на расчёт.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabRug">🧶 Ковёр на заказ</button>
+      <button class="tab-btn" id="tabEmb">🧵 Вышивка на заказ</button>
+    </div>
+
+    <!-- RUG FLOW -->
+    <div id="flowRug">
+      <div class="section">
+        <div class="sec-title">1. Размер ковра</div>
+        <div class="chips" data-group="rugSize">
+          <button class="chip active" data-val="50 × 50 см" data-price="3900">50 × 50 см</button>
+          <button class="chip" data-val="70 × 70 см" data-price="5500">70 × 70 см</button>
+          <button class="chip" data-val="100 × 100 см" data-price="8500">100 × 100 см</button>
+          <button class="chip" data-val="Свой размер" data-price="4500">Свой размер</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-title">2. Сюжет / идея</div>
+        <div class="chips" data-group="rugTheme">
+          <button class="chip active" data-val="Портрет питомца" data-price="800">Портрет питомца</button>
+          <button class="chip" data-val="Персонаж / аниме" data-price="500">Персонаж / аниме</button>
+          <button class="chip" data-val="Логотип / бренд" data-price="500">Логотип / бренд</button>
+          <button class="chip" data-val="Своя картинка" data-price="0">Своя картинка</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-title">3. Форма ковра</div>
+        <div class="chips" data-group="rugShape">
+          <button class="chip active" data-val="По контуру (фигурный)" data-price="0">По контуру</button>
+          <button class="chip" data-val="Круглый" data-price="0">Круглый</button>
+          <button class="chip" data-val="Прямоугольный" data-price="0">Прямоугольный</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMBROIDERY FLOW -->
+    <div id="flowEmb" class="hidden">
+      <div class="section">
+        <div class="sec-title">1. Изделие для вышивки</div>
+        <div class="chips" data-group="embItem">
+          <button class="chip active" data-val="Худи" data-price="3200">Худи</button>
+          <button class="chip" data-val="Свитшот" data-price="2900">Свитшот</button>
+          <button class="chip" data-val="Футболка" data-price="1900">Футболка</button>
+          <button class="chip" data-val="Шеврон / нашивка" data-price="700">Шеврон</button>
+          <button class="chip" data-val="Своя вещь" data-price="1500">Своя вещь</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-title">2. Что вышиваем?</div>
+        <div class="chips" data-group="embType">
+          <button class="chip active" data-val="Портрет питомца по фото" data-price="1200">Портрет питомца</button>
+          <button class="chip" data-val="Надпись / цитата" data-price="400">Надпись</button>
+          <button class="chip" data-val="Рисунок / логотип" data-price="800">Рисунок / лого</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-title">3. Зона и размер одежды</div>
+        <div class="chips" data-group="embZone">
+          <button class="chip active" data-val="На груди (слева)" data-price="0">Грудь (слева)</button>
+          <button class="chip" data-val="По центру груди" data-price="300">Центр груди</button>
+          <button class="chip" data-val="На спине (крупно)" data-price="900">Спина (крупно)</button>
+          <button class="chip" data-val="На рукаве" data-price="0">Рукав</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMON UPLOAD & NOTES -->
+    <div class="section">
+      <div class="sec-title">4. Фото питомца или эскиза</div>
+      <label class="upload-box">
+        <input type="file" id="photoInput" accept="image/*" />
+        <div class="upload-title" id="uploadTitle">📷 Нажмите, чтобы прикрепить фото</div>
+        <div class="upload-hint">Подойдёт обычное фото с телефона — мастер сразу оценит детали</div>
+        <img id="previewImg" class="preview-img" alt="Превью" />
+      </label>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">5. Пожелания, сроки или нужная дата</div>
+      <textarea id="notesInput" placeholder="Например: к 15 числу, нужен подарок, хотим добавить кличку питомца..."></textarea>
+    </div>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="price-box">
+      <div class="p-lbl">Ориентир (пример)</div>
+      <div class="p-val" id="priceVal">от 4 700 ₽</div>
+    </div>
+    <button class="cta-btn" id="btnSubmit">Отправить заявку</button>
+  </div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <h2>✅ Вот так заявка придёт вам</h2>
+      <p>Клиент нажал одну кнопку — а вам в сообщения ВКонтакте (или Телеграм) сразу прилетело готовое ТЗ с фото:</p>
+      <div class="order-preview" id="orderPreview"></div>
+      <button class="modal-btn" id="btnCloseModal">Понятно, закрыть пример</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      mode: "rug",
+      rugSize: { val: "50 × 50 см", price: 3900 },
+      rugTheme: { val: "Портрет питомца", price: 800 },
+      rugShape: { val: "По контуру (фигурный)", price: 0 },
+      embItem: { val: "Худи", price: 3200 },
+      embType: { val: "Портрет питомца по фото", price: 1200 },
+      embZone: { val: "На груди (слева)", price: 0 },
+      photoName: ""
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function updatePrice() {
+      let sum = 0;
+      if (state.mode === "rug") {
+        sum = state.rugSize.price + state.rugTheme.price + state.rugShape.price;
+      } else {
+        sum = state.embItem.price + state.embType.price + state.embZone.price;
+      }
+      $("priceVal").textContent = "от " + sum.toLocaleString("ru-RU") + " ₽";
+      return sum;
+    }
+
+    $("tabRug").addEventListener("click", () => {
+      state.mode = "rug";
+      $("tabRug").classList.add("active");
+      $("tabEmb").classList.remove("active");
+      $("flowRug").classList.remove("hidden");
+      $("flowEmb").classList.add("hidden");
+      updatePrice();
+    });
+
+    $("tabEmb").addEventListener("click", () => {
+      state.mode = "emb";
+      $("tabEmb").classList.add("active");
+      $("tabRug").classList.remove("active");
+      $("flowEmb").classList.remove("hidden");
+      $("flowRug").classList.add("hidden");
+      updatePrice();
+    });
+
+    document.querySelectorAll(".chips").forEach(group => {
+      const key = group.dataset.group;
+      group.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = { val: btn.dataset.val, price: Number(btn.dataset.price || 0) };
+          updatePrice();
+        });
+      });
+    });
+
+    $("photoInput").addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      state.photoName = f.name;
+      $("uploadTitle").textContent = "✅ Фото прикреплено: " + f.name;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        $("previewImg").src = ev.target.result;
+        $("previewImg").style.display = "inline-block";
+      };
+      reader.readAsDataURL(f);
+    });
+
+    $("btnSubmit").addEventListener("click", () => {
+      const sum = updatePrice();
+      const notes = $("notesInput").value.trim() || "Без комментария";
+      let lines = ["📦 НОВАЯ ЗАЯВКА · TaKi_CRAFT", ""];
+      if (state.mode === "rug") {
+        lines.push("Направление: Тафтинговый ковёр на заказ");
+        lines.push("Размер: " + state.rugSize.val);
+        lines.push("Сюжет: " + state.rugTheme.val);
+        lines.push("Форма: " + state.rugShape.val);
+      } else {
+        lines.push("Направление: Машинная вышивка на заказ");
+        lines.push("Изделие: " + state.embItem.val);
+        lines.push("Что вышиваем: " + state.embType.val);
+        lines.push("Зона: " + state.embZone.val);
+      }
+      lines.push("Фото: " + (state.photoName || "Не прикреплено (можно прикрепить выше)"));
+      lines.push("Пожелания: " + notes);
+      lines.push("Ориентир по прайсу: от " + sum.toLocaleString("ru-RU") + " ₽");
+
+      $("orderPreview").textContent = lines.join("\n");
+      $("modalBg").classList.add("open");
+    });
+
+    $("btnCloseModal").addEventListener("click", () => $("modalBg").classList.remove("open"));
+    $("modalBg").addEventListener("click", e => {
+      if (e.target === $("modalBg")) $("modalBg").classList.remove("open");
+    });
+
+    updatePrice();
+  </script>
+</body>
+</html>
