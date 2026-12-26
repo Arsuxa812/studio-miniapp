@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ЕГЭ Русский 2027 · КИМ Тренажёр</title>
+  <title>ЕГЭ 2027 · Тренажёр КИМ</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0d1117" />
+  <meta name="theme-color" content="#111318" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ЕГЭ Русский" />
+  <meta name="apple-mobile-web-app-title" content="ЕГЭ 2027" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="styles.css" />
@@ -17,33 +17,40 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">КИМ ФИПИ</span>
-        <span class="brand-title">ЕГЭ Русский 2027</span>
+        <span class="brand-badge">ЕГЭ 2027</span>
+        <span class="brand-title" id="brandSub">КИМ Тренажёр</span>
       </div>
-      <div class="stats-pills">
-        <span class="pill pill-streak" id="pillStreak">🔥 0</span>
-        <span class="pill pill-xp" id="pillXp">⚡ 0 XP</span>
+      <div class="top-right">
+        <button class="theme-btn" id="btnTheme" title="Сменить тему">🌙 Ночь</button>
+        <span class="pill pill-xp" id="pillXp">0 XP</span>
       </div>
     </header>
 
+    <!-- HOME -->
     <main id="screenHome" class="screen active">
+      <div class="subject-bar" id="subjectBar"></div>
+
       <section class="hero-card">
-        <div class="hero-tag">Точный формат КИМ · 1 000+ вариантов</div>
-        <h1>Решай как в настоящем КИМе, только быстро и с телефона</h1>
-        <p class="hero-sub">Мультивыбор цифр 1–5 как в бланке ЕГЭ, база ФИПИ (№4–№20) и мгновенный разбор каждой строчки.</p>
+        <div class="hero-top">
+          <span class="hero-tag" id="heroTag">Формат КИМ ЕГЭ</span>
+          <span class="pill-streak" id="pillStreak">🔥 0 дн.</span>
+        </div>
+        <h1 id="heroTitle">Русский язык</h1>
+        <p class="hero-sub" id="heroSub">Мультивыбор цифр 1–5 как в бланке ЕГЭ, разбор каждой строчки и работа над ошибками.</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" id="btnExam">📝 Вариант КИМ (12)</button>
-          <button class="btn btn-blitz" id="btnMix">⚡ Микс (10)</button>
+          <button class="btn btn-primary" id="btnExam">Вариант КИМ</button>
+          <button class="btn btn-secondary" id="btnMix">Быстрый микс</button>
         </div>
       </section>
 
       <div class="section-head">
-        <h2>Номера заданий КИМ</h2>
-        <span class="muted">12 номеров · ∞ генерация</span>
+        <h2>Разделы и номера КИМ</h2>
+        <span class="muted" id="subjectMeta">12 разделов</span>
       </div>
       <div class="topics-grid" id="topicsGrid"></div>
     </main>
 
+    <!-- QUIZ -->
     <main id="screenQuiz" class="screen">
       <div class="quiz-top">
         <button class="icon-btn" id="btnBackHome">← Назад</button>
@@ -58,8 +65,8 @@
 
       <div class="question-card">
         <div class="q-header-row">
-          <span class="q-topic-tag" id="qTopicTag">Задание №4</span>
-          <span class="q-type-tag" id="qTypeTag">Несколько ответов</span>
+          <span class="q-topic-tag" id="qTopicTag">Задание</span>
+          <span class="q-type-tag" id="qTypeTag">1–5</span>
         </div>
         <div class="q-text" id="qText"></div>
         <div class="q-context hidden" id="qContext"></div>
@@ -70,27 +77,29 @@
       <button class="btn btn-primary btn-full hidden" id="btnCheck">Проверить ответ</button>
 
       <div class="rule-card hidden" id="ruleCard">
-        <div class="rule-badge" id="ruleBadge">Верно!</div>
+        <div class="rule-badge" id="ruleBadge">Верно</div>
         <div class="rule-answer" id="ruleAnswer"></div>
-        <div class="rule-title">Разбор по строчкам:</div>
+        <div class="rule-title">Разбор:</div>
         <div class="rule-text" id="ruleText"></div>
         <button class="btn btn-primary btn-full" id="btnNext">Дальше →</button>
       </div>
     </main>
 
+    <!-- RESULT -->
     <main id="screenResult" class="screen">
       <div class="result-card">
-        <div class="result-emoji" id="resEmoji">🔥</div>
-        <h2 id="resTitle">Вариант решён!</h2>
+        <div class="result-badge" id="resEmoji">ГОТОВО</div>
+        <h2 id="resTitle">Вариант завершён</h2>
         <div class="result-score" id="resScore">10 / 12</div>
         <p class="result-sub" id="resSub">+150 XP · Точность 83%</p>
         <div class="result-actions">
-          <button class="btn btn-primary btn-full" id="btnRetry">Сгенерировать новый вариант</button>
-          <button class="btn btn-ghost btn-full" id="btnResultHome">На главную</button>
+          <button class="btn btn-primary btn-full" id="btnRetry">Новый вариант</button>
+          <button class="btn btn-secondary btn-full" id="btnResultHome">На главную</button>
         </div>
       </div>
     </main>
 
+    <!-- MISTAKES -->
     <main id="screenMistakes" class="screen">
       <div class="section-head">
         <h2>Работа над ошибками</h2>
@@ -99,14 +108,15 @@
       <div id="mistakesContainer"></div>
     </main>
 
+    <!-- PROGRESS -->
     <main id="screenProgress" class="screen">
       <div class="section-head">
-        <h2>Твой прогресс</h2>
+        <h2>Статистика</h2>
       </div>
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-val" id="kpiSolved">0</div>
-          <div class="kpi-lbl">Решено КИМ</div>
+          <div class="kpi-lbl">Решено</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-val" id="kpiAcc">0%</div>
@@ -118,16 +128,57 @@
         </div>
       </div>
       <div class="section-head">
-        <h2>Статистика по номерам КИМ</h2>
+        <h2>По предметам</h2>
       </div>
       <div class="mastery-list" id="masteryList"></div>
-      <button class="btn btn-danger btn-full" id="btnReset">Сбросить прогресс</button>
+    </main>
+
+    <!-- SETTINGS / LEGAL / PRO -->
+    <main id="screenSettings" class="screen">
+      <div class="section-head">
+        <h2>Настройки и правовая информация</h2>
+      </div>
+
+      <div class="settings-card">
+        <div class="set-row">
+          <div>
+            <div class="set-title">Оформление</div>
+            <div class="set-sub">Ночная (серо-синяя) / Дневная (бело-красная)</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnTheme2">Переключить</button>
+        </div>
+        <div class="set-row">
+          <div>
+            <div class="set-title">Автообновление базы</div>
+            <div class="set-sub" id="verLabel">Версия 3.0.0 · обновляется само</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnCheckUpdate">Обновить</button>
+        </div>
+      </div>
+
+      <div class="pro-card">
+        <div class="pro-tag">СКОРО · PRO ПОДПИСКА</div>
+        <div class="pro-title">Полный доступ ко всем предметам без рекламы</div>
+        <div class="pro-sub">Сейчас все 7 предметов открыты бесплатно на этапе бета-теста. Подписка появится после выхода в Google Play и App Store.</div>
+      </div>
+
+      <div class="settings-card">
+        <a class="set-link" href="./privacy.html">Политика конфиденциальности (152-ФЗ / Google Play / App Store) →</a>
+        <a class="set-link" href="./terms.html">Пользовательское соглашение и условия подписки →</a>
+        <a class="set-link" href="https://t.me/Arsuxajayz" target="_blank">Написать в поддержку (@Arsuxajayz) →</a>
+      </div>
+
+      <div class="disclaimer">
+        Независимый учебный тренажёр. Не связан с ФГБНУ «ФИПИ», Рособрнадзором и Минпросвещения РФ.
+      </div>
+
+      <button class="btn btn-danger btn-full" id="btnReset">Удалить все мои данные и прогресс</button>
     </main>
 
     <nav class="bottom-nav" id="bottomNav">
       <button class="nav-item active" data-tab="Home">
         <span class="nav-ico">🎯</span>
-        <span>КИМ</span>
+        <span>Предметы</span>
       </button>
       <button class="nav-item" data-tab="Mistakes">
         <span class="nav-ico">🛠️</span>
@@ -137,10 +188,15 @@
         <span class="nav-ico">📊</span>
         <span>Прогресс</span>
       </button>
+      <button class="nav-item" data-tab="Settings">
+        <span class="nav-ico">⚙️</span>
+        <span>Настройки</span>
+      </button>
     </nav>
   </div>
 
   <script src="questions.js"></script>
+  <script src="subjects_extra.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

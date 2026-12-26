@@ -30,7 +30,8 @@ jobs:
           cd mobile_build
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "ЕГЭ Русский" "com.arsuxa.egerus" --web-dir=www
+          npx cap init "ЕГЭ 2027" "com.arsuxa.egerus" --web-dir=www
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); c.server={url:'https://arsuxa812.github.io/studio-miniapp/ege_rus/',cleartext:false}; fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2));"
           npx cap add android
           npx cap sync android
           # Copy app icon into mipmap folders
@@ -69,7 +70,8 @@ jobs:
           cd mobile_build
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
-          npx cap init "ЕГЭ Русский" "com.arsuxa.egerus" --web-dir=www
+          npx cap init "ЕГЭ 2027" "com.arsuxa.egerus" --web-dir=www
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); c.server={url:'https://arsuxa812.github.io/studio-miniapp/ege_rus/',cleartext:false}; fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2));"
           npx cap add ios
           npx cap sync ios
 
