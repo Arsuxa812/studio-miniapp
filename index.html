@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Конструктор заявок — Демо</title>
+  <title>Конструктор заказов — Живое демо</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #070709;
-      --surface: #111216;
-      --surface-2: #181a20;
-      --border: rgba(255, 255, 255, 0.08);
-      --accent: #ffd026;
-      --accent-soft: rgba(255, 208, 38, 0.12);
-      --text: #f5f5f7;
-      --muted: #8e929c;
-      --radius: 14px;
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --surface-hover: #ececef;
+      --border: #e5e5ea;
+      --text: #111111;
+      --muted: #6e6e73;
+      --accent: #111111;
+      --accent-text: #ffffff;
+      --green: #16a34a;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -23,440 +24,635 @@
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      line-height: 1.42;
-      padding: 16px 14px 104px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.4;
+      padding-bottom: 108px;
+      -webkit-font-smoothing: antialiased;
     }
 
     .wrap { max-width: 440px; margin: 0 auto; }
 
-    .hero {
-      padding: 6px 2px 18px;
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      padding: 12px 16px 10px;
     }
-
-    .kicker {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.18;
-      margin-bottom: 8px;
-    }
-
-    .hero-sub {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .niche-scroll {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 16px;
-      scrollbar-width: none;
-    }
-    .niche-scroll::-webkit-scrollbar { display: none; }
-
-    .niche-tab {
-      flex: 0 0 auto;
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .niche-tab.active {
-      background: var(--accent);
-      color: #0b0b0d;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .card-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-
-    .chip {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: border-color 0.12s, background 0.12s;
-    }
-
-    .chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .upload {
-      display: block;
-      border: 1px dashed rgba(255, 255, 255, 0.22);
-      border-radius: 11px;
-      padding: 13px;
-      text-align: center;
-      cursor: pointer;
-      background: var(--surface-2);
-    }
-    .upload input { display: none; }
-    .upload-title { font-size: 13px; font-weight: 600; color: var(--text); }
-    .upload-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .upload-preview {
-      margin-top: 10px;
-      max-height: 140px;
-      max-width: 100%;
-      border-radius: 8px;
-      display: none;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 68px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-family: inherit;
-      resize: vertical;
-      outline: none;
-    }
-    textarea:focus { border-color: var(--accent); }
-
-    .bar {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 0;
-      width: 100%;
-      max-width: 440px;
-      background: rgba(7, 7, 9, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 12px 14px 14px;
+    .topbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
     }
 
-    .price-lbl { font-size: 11px; color: var(--muted); }
-    .price-val { font-size: 18px; font-weight: 800; color: var(--text); }
-
-    .cta {
-      flex: 1;
-      border: none;
-      border-radius: 11px;
-      padding: 13px 16px;
+    /* Segmented Niche Tabs */
+    .niche-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .niche-tabs::-webkit-scrollbar { display: none; }
+    .niche-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .niche-btn.active {
       background: var(--accent);
-      color: #0b0b0d;
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Edge-to-edge Product Photograph */
+    .photo-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.2s ease;
+    }
+    .photo-caption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(17, 17, 17, 0.72);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Product Header */
+    .content { padding: 18px 16px 0; }
+    .product-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .product-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .product-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .price-live {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    /* Option Groups */
+    .section { margin-bottom: 20px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-val {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .opt-card {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .opt-card.active {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .opt-name {
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .opt-price {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Swatches */
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 7px 12px 7px 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
       cursor: pointer;
     }
-    .cta:active { transform: scale(0.98); }
+    .swatch-btn.active {
+      border-color: var(--accent);
+      background: var(--surface);
+      font-weight: 600;
+    }
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
 
+    /* Comment / Sketch Input */
+    .field {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      resize: none;
+    }
+    .field:focus {
+      border-color: var(--accent);
+      background: var(--bg);
+    }
+
+    /* Summary Receipt Box */
+    .receipt {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 4px;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .receipt-row span:first-child { color: var(--muted); }
+    .receipt-row span:last-child { font-weight: 600; text-align: right; }
+    .receipt-total {
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+    .bottom-inner {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .cta-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+    .cta-btn:active { opacity: 0.88; }
+
+    /* Modal Sheet */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.45);
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 16px;
-      z-index: 40;
     }
     .modal-bg.open { display: flex; }
-
     .modal {
       width: 100%;
-      max-width: 410px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      max-width: 440px;
+      background: var(--bg);
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 24px;
     }
-    .modal h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
-    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-
-    .order-box {
-      background: #0a0b0e;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px;
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .modal-sub {
       font-size: 13px;
-      white-space: pre-wrap;
-      color: var(--text);
+      color: var(--muted);
       margin-bottom: 14px;
-      max-height: 250px;
-      overflow-y: auto;
     }
-
-    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
-    .btn-order {
-      display: block;
-      text-align: center;
-      text-decoration: none;
+    .modal-pre {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+    .modal-close {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
       background: var(--accent);
-      color: #0b0b0d;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 12px;
-      border-radius: 11px;
-    }
-    .btn-close {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
+      color: #fff;
+      font-size: 15px;
       font-weight: 600;
-      font-size: 13px;
-      padding: 11px;
-      border-radius: 11px;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="hero">
-      <div class="kicker">Интерактивный пример</div>
-      <h1>Заявки без лишней переписки</h1>
-      <p class="hero-sub">Выберите нишу ниже — клиент за 30 секунд собирает параметры и фото, а вам сразу приходит готовое ТЗ.</p>
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">Конструктор заявок</div>
+        <div class="brand-tag">Демо для бизнеса</div>
+      </div>
+      <div class="niche-tabs" id="nicheTabs"></div>
     </header>
 
-    <div class="niche-scroll" id="nicheTabs"></div>
-    <div id="stepsRoot"></div>
-
-    <div class="card">
-      <div class="card-label">Фото примера или эскиз</div>
-      <label class="upload">
-        <input type="file" id="photoInput" accept="image/*" />
-        <div class="upload-title" id="uploadTitle">Прикрепить фото с телефона</div>
-        <div class="upload-sub">Любое изображение для ориентира мастеру</div>
-        <img id="uploadPreview" class="upload-preview" alt="Превью" />
-      </label>
+    <div class="photo-stage">
+      <img id="heroImg" src="assets/jewelry.jpg" alt="" />
+      <div class="photo-caption" id="photoCaption">Срок изготовления: 5–7 дней</div>
     </div>
 
-    <div class="card">
-      <div class="card-label">Комментарий или срок</div>
-      <textarea id="notesInput" placeholder="Например: нужно к 20 числу, подарок..."></textarea>
-    </div>
+    <main class="content">
+      <div class="product-head">
+        <div>
+          <h1 class="product-title" id="productTitle">Кольцо с природным камнем</h1>
+          <div class="product-meta" id="productMeta">Пример конструктора для ювелирной мастерской</div>
+        </div>
+        <div class="price-live" id="priceTop">14 500 ₽</div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title" id="step1Label">Изделие</div>
+          <div class="section-val" id="step1Val"></div>
+        </div>
+        <div class="grid-2" id="step1Grid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title" id="step2Label">Материал и оттенок</div>
+          <div class="section-val" id="step2Val"></div>
+        </div>
+        <div class="swatches" id="step2List"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title" id="step3Label">Размер и комплектация</div>
+          <div class="section-val" id="step3Val"></div>
+        </div>
+        <div class="grid-2" id="step3Grid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Пожелания или гравировка</div>
+          <div class="section-val">необязательно</div>
+        </div>
+        <textarea class="field" id="noteInput" rows="2" placeholder="Например: нужен подарок к пятнице, добавьте подарочную коробку"></textarea>
+      </div>
+
+      <div class="receipt" id="receiptBox"></div>
+    </main>
   </div>
 
-  <div class="bar">
-    <div>
-      <div class="price-lbl">Ориентир (пример)</div>
-      <div class="price-val" id="priceVal">от 15 000 ₽</div>
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="cta-btn" id="submitBtn">
+        <span>Отправить заявку</span>
+        <span id="priceBtn">14 500 ₽</span>
+      </button>
     </div>
-    <button class="cta" id="btnSubmit">Показать заявку</button>
   </div>
 
   <div class="modal-bg" id="modalBg">
     <div class="modal">
-      <h2>Так заявка придёт вам</h2>
-      <p>Клиент нажал одну кнопку — карточка с параметрами и фото сразу улетает менеджеру в Телеграм или ВКонтакте.</p>
-      <div class="order-box" id="orderBox"></div>
-      <div class="modal-actions">
-        <a class="btn-order" href="https://t.me/Arsuxajayz" target="_blank">Хочу такой под свой бизнес</a>
-        <button class="btn-close" id="btnClose">Закрыть пример</button>
-      </div>
+      <div class="modal-title">Заявка сформирована</div>
+      <div class="modal-sub">В таком виде заказ мгновенно уходит владельцу в Telegram / VK и в Google Таблицу:</div>
+      <div class="modal-pre" id="modalPre"></div>
+      <button class="modal-close" id="modalClose">Понятно, закрыть</button>
     </div>
   </div>
 
   <script>
-    try {
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
-      }
-    } catch (_) {}
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
 
     const NICHES = [
       {
         id: "jewelry",
-        title: "Украшения и камни",
-        basePrice: 15000,
-        steps: [
-          { label: "Изделие", options: [["Кольцо", 0], ["Серьги", 4000], ["Кулон", -2000], ["Подбор камня", 0]] },
-          { label: "Металл", options: [["Жёлтое золото", 12000], ["Белое золото", 14000], ["Серебро 925", 0], ["Платина", 25000]] },
-          { label: "Камень", options: [["Турмалин", 6000], ["Сапфир", 15000], ["Изумруд", 18000], ["Подберём вместе", 0]] }
+        tab: "Украшения",
+        title: "Украшение с природным камнем",
+        meta: "Ювелирная мастерская · индивидуальный подбор",
+        caption: "Срок изготовления: 7–10 дней",
+        img: "assets/jewelry.jpg",
+        step1Label: "Тип изделия",
+        step1: [
+          { name: "Кольцо", price: 12500 },
+          { name: "Серьги", price: 14900 },
+          { name: "Подвеска", price: 10900 },
+          { name: "Браслет", price: 13500 }
+        ],
+        step2Label: "Камень и оттенок",
+        step2: [
+          { name: "Изумруд", hex: "#1f7a4c", add: 2000 },
+          { name: "Сапфир", hex: "#1d4ed8", add: 1800 },
+          { name: "Рубин", hex: "#b91c1c", add: 2200 },
+          { name: "Турмалин", hex: "#d97706", add: 1200 }
+        ],
+        step3Label: "Металл",
+        step3: [
+          { name: "Серебро 925", price: 0 },
+          { name: "Позолота 18K", price: 2500 },
+          { name: "Золото 585", price: 18000 },
+          { name: "Белое золото", price: 19500 }
+        ]
+      },
+      {
+        id: "rugs",
+        tab: "Ковры и вышивка",
+        title: "Ковёр или вышивка по эскизу",
+        meta: "Тафтинг-мастерская · ручная работа",
+        caption: "Срок изготовления: 4–7 дней",
+        img: "assets/rugs.jpg",
+        step1Label: "Что делаем",
+        step1: [
+          { name: "Ковёр 70×70 см", price: 5900 },
+          { name: "Ковёр 100×100 см", price: 9400 },
+          { name: "Худи с вышивкой", price: 4800 },
+          { name: "Коврик для мыши", price: 2900 }
+        ],
+        step2Label: "Основной цвет фона",
+        step2: [
+          { name: "Графит", hex: "#1f2937", add: 0 },
+          { name: "Молочный", hex: "#f3efe6", add: 0 },
+          { name: "Изумруд", hex: "#15803d", add: 300 },
+          { name: "Бордовый", hex: "#881337", add: 300 }
+        ],
+        step3Label: "Обработка и подача",
+        step3: [
+          { name: "Стандартный край", price: 0 },
+          { name: "Контурная стрижка", price: 900 },
+          { name: "Противоскользящая база", price: 700 },
+          { name: "Подарочный тубус", price: 500 }
         ]
       },
       {
         id: "leather",
-        title: "Кожа и подарки",
-        basePrice: 2900,
-        steps: [
-          { label: "Изделие", options: [["Клатч", 500], ["Кошелёк", 0], ["Обложка на автодокументы", -400], ["Ремень", 300]] },
-          { label: "Кожа и цвет", options: [["Чёрная гладкая", 0], ["Коричневая матовая", 200], ["Тёмно-синяя", 200], ["На выбор мастера", 0]] },
-          { label: "Персонализация", options: [["Без гравировки", 0], ["Инициалы", 500], ["Гравировка + логотип", 800]] }
-        ]
-      },
-      {
-        id: "embroidery",
-        title: "Вышивка и ковры",
-        basePrice: 3200,
-        steps: [
-          { label: "Что делаем", options: [["Худи с вышивкой", 0], ["Тафтинговый ковёр", 1500], ["Футболка", -1200], ["Шевроны / партия", -1800]] },
-          { label: "Сюжет", options: [["Портрет питомца", 900], ["Свой рисунок / лого", 500], ["Надпись", 0]] },
-          { label: "Размер", options: [["Компактный", 0], ["Средний", 700], ["Крупный", 1800]] }
-        ]
-      },
-      {
-        id: "furniture",
-        title: "Мебель и кухни",
-        basePrice: 120000,
-        steps: [
-          { label: "Изделие", options: [["Кухня на заказ", 40000], ["Шкаф-купе", 0], ["Гардеробная", 20000]] },
-          { label: "Планировка", options: [["Прямая", 0], ["Угловая", 35000], ["П-образная", 65000]] },
-          { label: "Срок", options: [["В этом месяце", 0], ["Через 1–2 месяца", 0], ["Пока прицениваюсь", 0]] }
+        tab: "Кожа и подарки",
+        title: "Обложка и портмоне из кожи",
+        meta: "Кожевенная мастерская · натуральная кожа",
+        caption: "Срок изготовления: 2–3 дня",
+        img: "assets/leather.png",
+        step1Label: "Модель",
+        step1: [
+          { name: "Обложка на паспорт", price: 2400 },
+          { name: "Автодокументы 2-в-1", price: 3200 },
+          { name: "Портмоне", price: 4600 },
+          { name: "Подарочный набор", price: 6500 }
+        ],
+        step2Label: "Цвет кожи",
+        step2: [
+          { name: "Чёрный", hex: "#18181b", add: 0 },
+          { name: "Коньяк", hex: "#854d27", add: 0 },
+          { name: "Шоколад", hex: "#4a2c1d", add: 0 },
+          { name: "Тёмно-синий", hex: "#1e3a5f", add: 200 }
+        ],
+        step3Label: "Персонализация",
+        step3: [
+          { name: "Без гравировки", price: 0 },
+          { name: "Инициалы", price: 400 },
+          { name: "Марка авто / лого", price: 600 },
+          { name: "Деревянная коробка", price: 700 }
         ]
       },
       {
         id: "cakes",
-        title: "Торты и цветы",
-        basePrice: 2400,
-        steps: [
-          { label: "Формат", options: [["Бенто-торт", 0], ["Торт от 2 кг", 2600], ["Авторский букет", 1100]] },
-          { label: "Повод", options: [["День рождения", 0], ["Подарок без повода", 0], ["Свадьба / юбилей", 1500]] },
-          { label: "Доставка", options: [["Самовывоз", 0], ["Курьером по городу", 500]] }
+        tab: "Торты на заказ",
+        title: "Бенто или праздничный торт",
+        meta: "Кондитерская · сборка в день выдачи",
+        caption: "Готовность: от 24 часов",
+        img: "assets/cakes.jpg",
+        step1Label: "Формат и вес",
+        step1: [
+          { name: "Бенто 500 г", price: 1800 },
+          { name: "Торт 1.5 кг", price: 4200 },
+          { name: "Торт 2.5 кг", price: 6600 },
+          { name: "Набор капкейков", price: 2400 }
+        ],
+        step2Label: "Покрытие кремом",
+        step2: [
+          { name: "Белый велюр", hex: "#f8f7f4", add: 0 },
+          { name: "Пыльная роза", hex: "#e5b8b7", add: 200 },
+          { name: "Фисташка", hex: "#b5c99a", add: 200 },
+          { name: "Шоколад", hex: "#5c3a21", add: 300 }
+        ],
+        step3Label: "Начинка",
+        step3: [
+          { name: "Клубника-сливки", price: 0 },
+          { name: "Сникерс-карамель", price: 300 },
+          { name: "Фисташка-малина", price: 500 },
+          { name: "Манго-маракуйя", price: 400 }
         ]
       }
     ];
 
-    let activeNiche = NICHES[0];
-    let selected = {};
-    let photoName = "";
+    let state = { nicheIdx: 0, s1: 0, s2: 0, s3: 0 };
 
-    const $ = id => document.getElementById(id);
+    const fmt = (n) => n.toLocaleString("ru-RU") + " ₽";
 
-    function renderTabs() {
-      const root = $("nicheTabs");
-      root.innerHTML = "";
-      NICHES.forEach(n => {
-        const b = document.createElement("button");
-        b.className = "niche-tab" + (n.id === activeNiche.id ? " active" : "");
-        b.textContent = n.title;
-        b.addEventListener("click", () => {
-          activeNiche = n;
-          initSelection();
-          renderTabs();
-          renderSteps();
-        });
-        root.appendChild(b);
-      });
+    function render() {
+      const n = NICHES[state.nicheIdx];
+      const o1 = n.step1[state.s1];
+      const o2 = n.step2[state.s2];
+      const o3 = n.step3[state.s3];
+      const total = o1.price + o2.add + o3.price;
+
+      // Tabs
+      document.getElementById("nicheTabs").innerHTML = NICHES.map((item, i) =>
+        `<button class="niche-btn ${i === state.nicheIdx ? "active" : ""}" onclick="setNiche(${i})">${item.tab}</button>`
+      ).join("");
+
+      // Hero
+      const img = document.getElementById("heroImg");
+      if (img.getAttribute("src") !== n.img) img.setAttribute("src", n.img);
+      document.getElementById("photoCaption").textContent = n.caption;
+      document.getElementById("productTitle").textContent = n.title;
+      document.getElementById("productMeta").textContent = n.meta;
+      document.getElementById("priceTop").textContent = fmt(total);
+      document.getElementById("priceBtn").textContent = fmt(total);
+
+      // Step 1
+      document.getElementById("step1Label").textContent = n.step1Label;
+      document.getElementById("step1Val").textContent = o1.name;
+      document.getElementById("step1Grid").innerHTML = n.step1.map((item, i) =>
+        `<button class="opt-card ${i === state.s1 ? "active" : ""}" onclick="setOpt('s1', ${i})">
+          <div class="opt-name">${item.name}</div>
+          <div class="opt-price">${fmt(item.price)}</div>
+        </button>`
+      ).join("");
+
+      // Step 2
+      document.getElementById("step2Label").textContent = n.step2Label;
+      document.getElementById("step2Val").textContent = o2.name;
+      document.getElementById("step2List").innerHTML = n.step2.map((item, i) =>
+        `<button class="swatch-btn ${i === state.s2 ? "active" : ""}" onclick="setOpt('s2', ${i})">
+          <span class="swatch-dot" style="background:${item.hex}"></span>
+          <span>${item.name}${item.add ? " · +" + fmt(item.add) : ""}</span>
+        </button>`
+      ).join("");
+
+      // Step 3
+      document.getElementById("step3Label").textContent = n.step3Label;
+      document.getElementById("step3Val").textContent = o3.name;
+      document.getElementById("step3Grid").innerHTML = n.step3.map((item, i) =>
+        `<button class="opt-card ${i === state.s3 ? "active" : ""}" onclick="setOpt('s3', ${i})">
+          <div class="opt-name">${item.name}</div>
+          <div class="opt-price">${item.price ? "+" + fmt(item.price) : "Включено"}</div>
+        </button>`
+      ).join("");
+
+      // Receipt
+      document.getElementById("receiptBox").innerHTML = `
+        <div class="receipt-row"><span>${n.step1Label}</span><span>${o1.name}</span></div>
+        <div class="receipt-row"><span>${n.step2Label}</span><span>${o2.name}</span></div>
+        <div class="receipt-row"><span>${n.step3Label}</span><span>${o3.name}</span></div>
+        <div class="receipt-total"><span>Предварительный расчёт</span><span>${fmt(total)}</span></div>
+      `;
     }
 
-    function initSelection() {
-      selected = {};
-      activeNiche.steps.forEach((st, idx) => {
-        selected[idx] = st.options[0];
-      });
-    }
+    window.setNiche = (i) => { state = { nicheIdx: i, s1: 0, s2: 0, s3: 0 }; render(); };
+    window.setOpt = (k, i) => { state[k] = i; render(); };
 
-    function updatePrice() {
-      let sum = activeNiche.basePrice;
-      Object.values(selected).forEach(opt => { sum += opt[1]; });
-      $("priceVal").textContent = "от " + Math.max(500, sum).toLocaleString("ru-RU") + " ₽";
-      return Math.max(500, sum);
-    }
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const n = NICHES[state.nicheIdx];
+      const o1 = n.step1[state.s1];
+      const o2 = n.step2[state.s2];
+      const o3 = n.step3[state.s3];
+      const total = o1.price + o2.add + o3.price;
+      const note = document.getElementById("noteInput").value.trim();
 
-    function renderSteps() {
-      const root = $("stepsRoot");
-      root.innerHTML = "";
-      activeNiche.steps.forEach((st, sIdx) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `<div class="card-label">${sIdx + 1}. ${st.label}</div><div class="chips"></div>`;
-        const chips = card.querySelector(".chips");
-        st.options.forEach(opt => {
-          const btn = document.createElement("button");
-          btn.className = "chip" + (selected[sIdx][0] === opt[0] ? " active" : "");
-          btn.textContent = opt[0];
-          btn.addEventListener("click", () => {
-            selected[sIdx] = opt;
-            chips.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-            btn.classList.add("active");
-            updatePrice();
-          });
-          chips.appendChild(btn);
-        });
-        root.appendChild(card);
-      });
-      updatePrice();
-    }
+      const summary = [
+        `Ниша: ${n.tab}`,
+        `${n.step1Label}: ${o1.name}`,
+        `${n.step2Label}: ${o2.name}`,
+        `${n.step3Label}: ${o3.name}`,
+        note ? `Комментарий: ${note}` : null,
+        `Итого: ${fmt(total)}`
+      ].filter(Boolean).join("\n");
 
-    $("photoInput").addEventListener("change", e => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      photoName = f.name;
-      $("uploadTitle").textContent = "Фото прикреплено: " + f.name;
-      const r = new FileReader();
-      r.onload = ev => {
-        $("uploadPreview").src = ev.target.result;
-        $("uploadPreview").style.display = "inline-block";
-      };
-      r.readAsDataURL(f);
+      document.getElementById("modalPre").textContent = summary;
+      document.getElementById("modalBg").classList.add("open");
+
+      if (tg && tg.sendData) {
+        try {
+          tg.sendData(JSON.stringify({ niche: n.tab, item: o1.name, color: o2.name, option: o3.name, note, total }));
+        } catch (e) {}
+      }
     });
 
-    $("btnSubmit").addEventListener("click", () => {
-      const sum = updatePrice();
-      const notes = $("notesInput").value.trim() || "Без комментария";
-      const lines = [`Новая заявка (${activeNiche.title})`, ""];
-      activeNiche.steps.forEach((st, idx) => {
-        lines.push(`${st.label}: ${selected[idx][0]}`);
-      });
-      lines.push(`Фото: ${photoName || "Не прикреплено"}`);
-      lines.push(`Комментарий: ${notes}`);
-      lines.push(`Ориентир: от ${sum.toLocaleString("ru-RU")} ₽`);
-      $("orderBox").textContent = lines.join("\n");
-      $("modalBg").classList.add("open");
+    document.getElementById("modalClose").addEventListener("click", () => {
+      document.getElementById("modalBg").classList.remove("open");
     });
 
-    $("btnClose").addEventListener("click", () => $("modalBg").classList.remove("open"));
-    $("modalBg").addEventListener("click", e => {
-      if (e.target === $("modalBg")) $("modalBg").classList.remove("open");
-    });
-
-    initSelection();
-    renderTabs();
-    renderSteps();
+    render();
   </script>
 </body>
 </html>
