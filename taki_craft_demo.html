@@ -3,350 +3,396 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TaKi_CRAFT — Конструктор заказа</title>
+  <title>TaKi_CRAFT — Конструктор заказа · VK Mini App</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #171a21;
-      --card2: #20242e;
-      --border: rgba(255,255,255,0.09);
-      --text: #f3f5f8;
-      --muted: #969eae;
-      --accent: #ff7a45;
-      --accent-soft: rgba(255,122,69,0.16);
-      --green: #38d39f;
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --border: #e5e5ea;
+      --text: #111111;
+      --muted: #6e6e73;
+      --accent: #111111;
+      --accent-text: #ffffff;
       --radius: 16px;
     }
+    body.dark {
+      --bg: #08090c;
+      --surface: #13151b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f5f5f7;
+      --muted: #989ca8;
+      --accent: #ffd026;
+      --accent-text: #0b0b0d;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
       line-height: 1.4;
-      padding: 14px 14px 105px;
+      padding-bottom: 104px;
+      transition: background 0.18s ease, color 0.18s ease;
     }
     .wrap { max-width: 440px; margin: 0 auto; }
 
-    .header {
-      background: linear-gradient(140deg, #1d222d, #14171f);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 14px;
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .badge {
-      font-size: 11px; font-weight: 700; color: var(--accent);
-      background: var(--accent-soft); border: 1px solid rgba(255,122,69,0.35);
-      padding: 4px 10px; border-radius: 999px; letter-spacing: 0.03em;
-    }
-    .vk-pill { font-size: 11px; color: var(--muted); }
-    h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-    .sub { font-size: 13px; color: var(--muted); }
-
-    .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      background: var(--card); padding: 5px; border-radius: 14px;
-      border: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .tab-btn {
-      border: none; border-radius: 10px; padding: 11px 8px;
-      background: transparent; color: var(--muted);
-      font-size: 13px; font-weight: 700; cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab-btn.active { background: var(--accent); color: #120d0a; }
-
-    .section {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-    }
-    .sec-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #dbe1eb; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      background: var(--card2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 12px; font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all 0.12s ease;
-    }
-    .chip.active {
-      background: var(--accent-soft); border-color: var(--accent); color: #ffd4c2;
+    .brand { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 6px; }
+    .theme-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    .upload-box {
-      border: 1.5px dashed rgba(255,122,69,0.45);
-      border-radius: 14px; padding: 14px; text-align: center;
-      background: rgba(255,122,69,0.05); cursor: pointer; display: block;
+    /* Real Photo Gallery */
+    .gallery-main {
+      width: 100%; aspect-ratio: 4 / 3; background: var(--surface);
+      position: relative; overflow: hidden;
     }
-    .upload-box input { display: none; }
-    .upload-title { font-size: 13px; font-weight: 700; color: var(--accent); }
-    .upload-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .preview-img {
-      margin-top: 10px; max-height: 150px; max-width: 100%;
-      border-radius: 10px; display: none; border: 1px solid var(--border);
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-pill {
+      position: absolute; left: 12px; bottom: 12px;
+      background: rgba(10, 10, 12, 0.72); backdrop-filter: blur(8px);
+      color: #fff; font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 999px;
+    }
+    .thumbs {
+      display: flex; gap: 8px; padding: 10px 16px 0; overflow-x: auto; scrollbar-width: none;
+    }
+    .thumbs::-webkit-scrollbar { display: none; }
+    .thumb {
+      width: 64px; height: 64px; flex: 0 0 auto; border-radius: 10px; overflow: hidden;
+      border: 2px solid transparent; cursor: pointer; opacity: 0.65; transition: opacity 0.14s, border-color 0.14s;
+    }
+    .thumb.active { border-color: var(--accent); opacity: 1; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .content { padding: 16px 16px 0; }
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface); padding: 4px; border-radius: 12px; margin-bottom: 18px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 10px 8px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--accent); color: var(--accent-text); }
+
+    .head-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .price-top { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .sec { margin-bottom: 18px; }
+    .sec-head { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+    .sec-title { font-weight: 600; }
+    .sec-val { color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opt {
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 12px; padding: 10px 12px; text-align: left; cursor: pointer;
+    }
+    .opt.active { border-color: var(--accent); background: var(--surface); }
+    .opt-name { font-size: 14px; font-weight: 600; }
+    .opt-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sw {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 999px; padding: 7px 12px 7px 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .sw.active { border-color: var(--accent); background: var(--surface); font-weight: 600; }
+    .dot { width: 15px; height: 15px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.35); }
+
+    .upload {
+      display: block; border: 1.5px dashed var(--border); background: var(--surface);
+      border-radius: 14px; padding: 14px; text-align: center; cursor: pointer;
+    }
+    .upload input { display: none; }
+    .upload-title { font-size: 14px; font-weight: 600; }
+    .upload-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .upload-prev { margin-top: 10px; max-height: 150px; max-width: 100%; border-radius: 10px; display: none; }
+
+    .field {
+      width: 100%; border: 1.5px solid var(--border); background: var(--surface);
+      color: var(--text); border-radius: 12px; padding: 11px 13px;
+      font-family: inherit; font-size: 14px; outline: none; resize: none;
+    }
+    .field:focus { border-color: var(--accent); }
+
+    .receipt {
+      background: var(--surface); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .r-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+    .r-row span:first-child { color: var(--muted); }
+    .r-row span:last-child { font-weight: 600; }
+    .r-tot {
+      border-top: 1px solid var(--border); margin-top: 8px; padding-top: 9px;
+      display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
 
-    textarea, input[type="text"] {
-      width: 100%; background: var(--card2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 12px; font-size: 14px; font-family: inherit; outline: none;
+    .bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: color-mix(in srgb, var(--bg) 95%, transparent);
+      backdrop-filter: blur(14px); border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     }
-    textarea:focus, input[type="text"]:focus { border-color: var(--accent); }
-    textarea { min-height: 70px; resize: vertical; }
+    .cta {
+      max-width: 440px; margin: 0 auto; width: 100%; height: 50px;
+      border: none; border-radius: 14px; background: var(--accent); color: var(--accent-text);
+      font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 18px; cursor: pointer;
+    }
 
-    .sticky-bar {
-      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
-      width: 100%; max-width: 440px;
-      background: rgba(15,17,21,0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding: 12px 14px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .price-box .p-lbl { font-size: 11px; color: var(--muted); }
-    .price-box .p-val { font-size: 19px; font-weight: 800; color: var(--green); }
-    .cta-btn {
-      flex: 1; border: none; border-radius: 13px; padding: 13px 16px;
-      background: var(--accent); color: #120d0a;
-      font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .cta-btn:active { transform: scale(0.98); }
-
-    /* Modal showing what lands in master's VK inbox */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.55);
+      display: none; align-items: flex-end; justify-content: center;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 410px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      width: 100%; max-width: 440px; background: var(--bg); color: var(--text);
+      border-radius: 20px 20px 0 0; padding: 20px 16px 24px; border-top: 1px solid var(--border);
     }
-    .modal h2 { font-size: 17px; margin-bottom: 6px; color: var(--green); }
-    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .order-preview {
-      background: #0d1016; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; font-size: 13px; white-space: pre-wrap; color: #e5eaf2;
-      margin-bottom: 14px; max-height: 260px; overflow-y: auto;
+    .modal h2 { font-size: 18px; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .modal pre {
+      background: var(--surface); border-radius: 12px; padding: 12px 14px;
+      font-family: inherit; font-size: 13px; white-space: pre-wrap; margin-bottom: 14px;
     }
-    .modal-btn {
-      width: 100%; border: none; border-radius: 12px; padding: 12px;
-      background: var(--card2); color: var(--text); font-weight: 700; cursor: pointer;
+    .modal button {
+      width: 100%; height: 46px; border: none; border-radius: 12px;
+      background: var(--accent); color: var(--accent-text); font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="header">
-      <div class="brand-row">
-        <span class="badge">TaKi_CRAFT · Демо</span>
-        <span class="vk-pill">Мини-конструктор заявки</span>
-      </div>
-      <h1>Собери свой кастом за 30 секунд</h1>
-      <p class="sub">Выберите ковёр или вышивку, прикрепите фото питомца или идеи — мастер сразу получит готовое ТЗ на расчёт.</p>
+    <header class="topbar">
+      <div class="brand">TaKi_CRAFT <span>VK Mini App</span></div>
+      <button class="theme-btn" id="themeBtn">Тёмная тема</button>
+    </header>
+
+    <div class="gallery-main">
+      <img id="mainPhoto" src="assets/taki/wall_1.jpg" alt="TaKi_CRAFT" />
+      <div class="gallery-pill">Реальные работы мастерской · 4–7 дней</div>
     </div>
+    <div class="thumbs" id="thumbs"></div>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabRug">🧶 Ковёр на заказ</button>
-      <button class="tab-btn" id="tabEmb">🧵 Вышивка на заказ</button>
-    </div>
-
-    <!-- RUG FLOW -->
-    <div id="flowRug">
-      <div class="section">
-        <div class="sec-title">1. Размер ковра</div>
-        <div class="chips" data-group="rugSize">
-          <button class="chip active" data-val="50 × 50 см" data-price="3900">50 × 50 см</button>
-          <button class="chip" data-val="70 × 70 см" data-price="5500">70 × 70 см</button>
-          <button class="chip" data-val="100 × 100 см" data-price="8500">100 × 100 см</button>
-          <button class="chip" data-val="Свой размер" data-price="4500">Свой размер</button>
-        </div>
+    <main class="content">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeRug" onclick="setMode('rug')">Тафтинговый ковёр</button>
+        <button class="mode-btn" id="modeEmb" onclick="setMode('emb')">Вышивка на одежде</button>
       </div>
 
-      <div class="section">
-        <div class="sec-title">2. Сюжет / идея</div>
-        <div class="chips" data-group="rugTheme">
-          <button class="chip active" data-val="Портрет питомца" data-price="800">Портрет питомца</button>
-          <button class="chip" data-val="Персонаж / аниме" data-price="500">Персонаж / аниме</button>
-          <button class="chip" data-val="Логотип / бренд" data-price="500">Логотип / бренд</button>
-          <button class="chip" data-val="Своя картинка" data-price="0">Своя картинка</button>
-        </div>
+      <div class="head-row">
+        <h1 id="modeTitle">Ковёр по вашему эскизу</h1>
+        <div class="price-top" id="priceTop">5 900 ₽</div>
       </div>
 
-      <div class="section">
-        <div class="sec-title">3. Форма ковра</div>
-        <div class="chips" data-group="rugShape">
-          <button class="chip active" data-val="По контуру (фигурный)" data-price="0">По контуру</button>
-          <button class="chip" data-val="Круглый" data-price="0">Круглый</button>
-          <button class="chip" data-val="Прямоугольный" data-price="0">Прямоугольный</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- EMBROIDERY FLOW -->
-    <div id="flowEmb" class="hidden">
-      <div class="section">
-        <div class="sec-title">1. Изделие для вышивки</div>
-        <div class="chips" data-group="embItem">
-          <button class="chip active" data-val="Худи" data-price="3200">Худи</button>
-          <button class="chip" data-val="Свитшот" data-price="2900">Свитшот</button>
-          <button class="chip" data-val="Футболка" data-price="1900">Футболка</button>
-          <button class="chip" data-val="Шеврон / нашивка" data-price="700">Шеврон</button>
-          <button class="chip" data-val="Своя вещь" data-price="1500">Своя вещь</button>
-        </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title" id="s1Lbl">Размер</span><span class="sec-val" id="s1Val"></span></div>
+        <div class="grid-2" id="s1Grid"></div>
       </div>
 
-      <div class="section">
-        <div class="sec-title">2. Что вышиваем?</div>
-        <div class="chips" data-group="embType">
-          <button class="chip active" data-val="Портрет питомца по фото" data-price="1200">Портрет питомца</button>
-          <button class="chip" data-val="Надпись / цитата" data-price="400">Надпись</button>
-          <button class="chip" data-val="Рисунок / логотип" data-price="800">Рисунок / лого</button>
-        </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title" id="s2Lbl">Основной цвет</span><span class="sec-val" id="s2Val"></span></div>
+        <div class="swatches" id="s2List"></div>
       </div>
 
-      <div class="section">
-        <div class="sec-title">3. Зона и размер одежды</div>
-        <div class="chips" data-group="embZone">
-          <button class="chip active" data-val="На груди (слева)" data-price="0">Грудь (слева)</button>
-          <button class="chip" data-val="По центру груди" data-price="300">Центр груди</button>
-          <button class="chip" data-val="На спине (крупно)" data-price="900">Спина (крупно)</button>
-          <button class="chip" data-val="На рукаве" data-price="0">Рукав</button>
-        </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title" id="s3Lbl">Дополнительно</span><span class="sec-val" id="s3Val"></span></div>
+        <div class="grid-2" id="s3Grid"></div>
       </div>
-    </div>
 
-    <!-- COMMON UPLOAD & NOTES -->
-    <div class="section">
-      <div class="sec-title">4. Фото питомца или эскиза</div>
-      <label class="upload-box">
-        <input type="file" id="photoInput" accept="image/*" />
-        <div class="upload-title" id="uploadTitle">📷 Нажмите, чтобы прикрепить фото</div>
-        <div class="upload-hint">Подойдёт обычное фото с телефона — мастер сразу оценит детали</div>
-        <img id="previewImg" class="preview-img" alt="Превью" />
-      </label>
-    </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Ваш эскиз или картинка</span><span class="sec-val">необязательно</span></div>
+        <label class="upload">
+          <input type="file" id="fileInput" accept="image/*" />
+          <div class="upload-title" id="upTitle">Загрузить фото с телефона</div>
+          <div class="upload-sub">Сразу прикрепится к заявке и в Google Таблицу</div>
+          <img class="upload-prev" id="upPrev" alt="Эскиз" />
+        </label>
+      </div>
 
-    <div class="section">
-      <div class="sec-title">5. Пожелания, сроки или нужная дата</div>
-      <textarea id="notesInput" placeholder="Например: к 15 числу, нужен подарок, хотим добавить кличку питомца..."></textarea>
-    </div>
+      <div class="sec">
+        <div class="sec-head"><span class="sec-title">Комментарий</span><span class="sec-val">к какой дате нужен</span></div>
+        <textarea class="field" id="note" rows="2" placeholder="Например: хочу ковёр как на 2 фото, нужен к 15 января"></textarea>
+      </div>
+
+      <div class="receipt" id="receipt"></div>
+    </main>
   </div>
 
-  <div class="sticky-bar">
-    <div class="price-box">
-      <div class="p-lbl">Ориентир (пример)</div>
-      <div class="p-val" id="priceVal">от 4 700 ₽</div>
-    </div>
-    <button class="cta-btn" id="btnSubmit">Отправить заявку</button>
+  <div class="bar">
+    <button class="cta" id="submitBtn">
+      <span>Отправить заявку</span>
+      <span id="priceBtn">5 900 ₽</span>
+    </button>
   </div>
 
   <div class="modal-bg" id="modalBg">
     <div class="modal">
-      <h2>✅ Вот так заявка придёт вам</h2>
-      <p>Клиент нажал одну кнопку — а вам в сообщения ВКонтакте (или Телеграм) сразу прилетело готовое ТЗ с фото:</p>
-      <div class="order-preview" id="orderPreview"></div>
-      <button class="modal-btn" id="btnCloseModal">Понятно, закрыть пример</button>
+      <h2>Заявка готова к отправке</h2>
+      <p>В рабочем VK Mini App эта заявка сразу падает в ЛС группы TaKi_CRAFT, в Telegram и в Google Таблицу:</p>
+      <pre id="modalPre"></pre>
+      <button onclick="document.getElementById('modalBg').classList.remove('open')">Закрыть</button>
     </div>
   </div>
 
   <script>
-    const state = {
-      mode: "rug",
-      rugSize: { val: "50 × 50 см", price: 3900 },
-      rugTheme: { val: "Портрет питомца", price: 800 },
-      rugShape: { val: "По контуру (фигурный)", price: 0 },
-      embItem: { val: "Худи", price: 3200 },
-      embType: { val: "Портрет питомца по фото", price: 1200 },
-      embZone: { val: "На груди (слева)", price: 0 },
-      photoName: ""
+    const PHOTOS = [
+      "assets/taki/wall_1.jpg",
+      "assets/taki/wall_2.jpg",
+      "assets/taki/wall_3.jpg",
+      "assets/taki/wall_4.jpg",
+      "assets/taki/wall_5.jpg"
+    ];
+    const MODES = {
+      rug: {
+        title: "Ковёр по вашему эскизу",
+        s1Lbl: "Размер ковра",
+        s1: [
+          { name: "60 × 60 см", price: 4500 },
+          { name: "80 × 80 см", price: 5900 },
+          { name: "100 × 100 см", price: 8900 },
+          { name: "120 × 150 см", price: 13500 }
+        ],
+        s2Lbl: "Основной цвет фона",
+        s2: [
+          { name: "Графит", hex: "#1f2937", add: 0 },
+          { name: "Молочный", hex: "#f3efe6", add: 0 },
+          { name: "Изумруд", hex: "#15803d", add: 300 },
+          { name: "Бордовый", hex: "#881337", add: 300 }
+        ],
+        s3Lbl: "Обработка",
+        s3: [
+          { name: "Стандартный край", price: 0 },
+          { name: "Контурная стрижка", price: 900 },
+          { name: "Нескользящая база", price: 700 },
+          { name: "Подарочная упаковка", price: 500 }
+        ]
+      },
+      emb: {
+        title: "Вышивка на одежде",
+        s1Lbl: "Изделие",
+        s1: [
+          { name: "Футболка оверсайз", price: 2900 },
+          { name: "Свитшот", price: 4200 },
+          { name: "Худи плотный", price: 4900 },
+          { name: "На вашей вещи", price: 1800 }
+        ],
+        s2Lbl: "Цвет основы",
+        s2: [
+          { name: "Чёрный", hex: "#111111", add: 0 },
+          { name: "Белый", hex: "#f9fafb", add: 0 },
+          { name: "Графит", hex: "#374151", add: 0 },
+          { name: "Бежевый", hex: "#d6c7b2", add: 200 }
+        ],
+        s3Lbl: "Зона вышивки",
+        s3: [
+          { name: "На груди (до 10 см)", price: 0 },
+          { name: "По центру (до 20 см)", price: 700 },
+          { name: "На спине (крупная)", price: 1400 },
+          { name: "Грудь + рукав", price: 900 }
+        ]
+      }
     };
 
-    const $ = id => document.getElementById(id);
+    let st = { photo: 0, mode: "rug", s1: 1, s2: 0, s3: 0, fileName: "" };
+    const fmt = (n) => n.toLocaleString("ru-RU") + " ₽";
 
-    function updatePrice() {
-      let sum = 0;
-      if (state.mode === "rug") {
-        sum = state.rugSize.price + state.rugTheme.price + state.rugShape.price;
-      } else {
-        sum = state.embItem.price + state.embType.price + state.embZone.price;
-      }
-      $("priceVal").textContent = "от " + sum.toLocaleString("ru-RU") + " ₽";
-      return sum;
+    function render() {
+      const m = MODES[st.mode];
+      const o1 = m.s1[st.s1], o2 = m.s2[st.s2], o3 = m.s3[st.s3];
+      const total = o1.price + o2.add + o3.price;
+
+      document.getElementById("mainPhoto").src = PHOTOS[st.photo];
+      document.getElementById("thumbs").innerHTML = PHOTOS.map((src, i) =>
+        `<div class="thumb ${i === st.photo ? "active" : ""}" onclick="setPhoto(${i})"><img src="${src}" alt=""/></div>`
+      ).join("");
+
+      document.getElementById("modeRug").className = "mode-btn " + (st.mode === "rug" ? "active" : "");
+      document.getElementById("modeEmb").className = "mode-btn " + (st.mode === "emb" ? "active" : "");
+      document.getElementById("modeTitle").textContent = m.title;
+      document.getElementById("priceTop").textContent = fmt(total);
+      document.getElementById("priceBtn").textContent = fmt(total);
+
+      document.getElementById("s1Lbl").textContent = m.s1Lbl;
+      document.getElementById("s1Val").textContent = o1.name;
+      document.getElementById("s1Grid").innerHTML = m.s1.map((x, i) =>
+        `<button class="opt ${i === st.s1 ? "active" : ""}" onclick="setOpt('s1',${i})"><div class="opt-name">${x.name}</div><div class="opt-sub">${fmt(x.price)}</div></button>`
+      ).join("");
+
+      document.getElementById("s2Lbl").textContent = m.s2Lbl;
+      document.getElementById("s2Val").textContent = o2.name;
+      document.getElementById("s2List").innerHTML = m.s2.map((x, i) =>
+        `<button class="sw ${i === st.s2 ? "active" : ""}" onclick="setOpt('s2',${i})"><span class="dot" style="background:${x.hex}"></span><span>${x.name}${x.add ? " · +" + fmt(x.add) : ""}</span></button>`
+      ).join("");
+
+      document.getElementById("s3Lbl").textContent = m.s3Lbl;
+      document.getElementById("s3Val").textContent = o3.name;
+      document.getElementById("s3Grid").innerHTML = m.s3.map((x, i) =>
+        `<button class="opt ${i === st.s3 ? "active" : ""}" onclick="setOpt('s3',${i})"><div class="opt-name">${x.name}</div><div class="opt-sub">${x.price ? "+" + fmt(x.price) : "Включено"}</div></button>`
+      ).join("");
+
+      document.getElementById("receipt").innerHTML = `
+        <div class="r-row"><span>${m.s1Lbl}</span><span>${o1.name}</span></div>
+        <div class="r-row"><span>${m.s2Lbl}</span><span>${o2.name}</span></div>
+        <div class="r-row"><span>${m.s3Lbl}</span><span>${o3.name}</span></div>
+        ${st.fileName ? `<div class="r-row"><span>Эскиз</span><span>${st.fileName}</span></div>` : ""}
+        <div class="r-tot"><span>Предварительный расчёт</span><span>${fmt(total)}</span></div>
+      `;
     }
 
-    $("tabRug").addEventListener("click", () => {
-      state.mode = "rug";
-      $("tabRug").classList.add("active");
-      $("tabEmb").classList.remove("active");
-      $("flowRug").classList.remove("hidden");
-      $("flowEmb").classList.add("hidden");
-      updatePrice();
+    window.setPhoto = (i) => { st.photo = i; render(); };
+    window.setMode = (m) => { st.mode = m; st.s1 = 0; st.s2 = 0; st.s3 = 0; render(); };
+    window.setOpt = (k, i) => { st[k] = i; render(); };
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = document.body.classList.contains("dark") ? "Светлая тема" : "Тёмная тема";
     });
 
-    $("tabEmb").addEventListener("click", () => {
-      state.mode = "emb";
-      $("tabEmb").classList.add("active");
-      $("tabRug").classList.remove("active");
-      $("flowEmb").classList.remove("hidden");
-      $("flowRug").classList.add("hidden");
-      updatePrice();
-    });
-
-    document.querySelectorAll(".chips").forEach(group => {
-      const key = group.dataset.group;
-      group.querySelectorAll(".chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          group.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          state[key] = { val: btn.dataset.val, price: Number(btn.dataset.price || 0) };
-          updatePrice();
-        });
-      });
-    });
-
-    $("photoInput").addEventListener("change", e => {
-      const f = e.target.files && e.target.files[0];
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const f = e.target.files[0];
       if (!f) return;
-      state.photoName = f.name;
-      $("uploadTitle").textContent = "✅ Фото прикреплено: " + f.name;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        $("previewImg").src = ev.target.result;
-        $("previewImg").style.display = "inline-block";
-      };
-      reader.readAsDataURL(f);
+      st.fileName = f.name;
+      document.getElementById("upTitle").textContent = "Эскиз загружен: " + f.name;
+      const prev = document.getElementById("upPrev");
+      prev.src = URL.createObjectURL(f);
+      prev.style.display = "inline-block";
+      render();
     });
 
-    $("btnSubmit").addEventListener("click", () => {
-      const sum = updatePrice();
-      const notes = $("notesInput").value.trim() || "Без комментария";
-      let lines = ["📦 НОВАЯ ЗАЯВКА · TaKi_CRAFT", ""];
-      if (state.mode === "rug") {
-        lines.push("Направление: Тафтинговый ковёр на заказ");
-        lines.push("Размер: " + state.rugSize.val);
-        lines.push("Сюжет: " + state.rugTheme.val);
-        lines.push("Форма: " + state.rugShape.val);
-      } else {
-        lines.push("Направление: Машинная вышивка на заказ");
-        lines.push("Изделие: " + state.embItem.val);
-        lines.push("Что вышиваем: " + state.embType.val);
-        lines.push("Зона: " + state.embZone.val);
-      }
-      lines.push("Фото: " + (state.photoName || "Не прикреплено (можно прикрепить выше)"));
-      lines.push("Пожелания: " + notes);
-      lines.push("Ориентир по прайсу: от " + sum.toLocaleString("ru-RU") + " ₽");
-
-      $("orderPreview").textContent = lines.join("\n");
-      $("modalBg").classList.add("open");
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const m = MODES[st.mode];
+      const o1 = m.s1[st.s1], o2 = m.s2[st.s2], o3 = m.s3[st.s3];
+      const total = o1.price + o2.add + o3.price;
+      const note = document.getElementById("note").value.trim();
+      const lines = [
+        `Заказ: ${m.title}`,
+        `${m.s1Lbl}: ${o1.name}`,
+        `${m.s2Lbl}: ${o2.name}`,
+        `${m.s3Lbl}: ${o3.name}`,
+        st.fileName ? `Файл эскиза: ${st.fileName}` : null,
+        note ? `Комментарий: ${note}` : null,
+        `Итого: ${fmt(total)}`
+      ].filter(Boolean);
+      document.getElementById("modalPre").textContent = lines.join("\n");
+      document.getElementById("modalBg").classList.add("open");
     });
 
-    $("btnCloseModal").addEventListener("click", () => $("modalBg").classList.remove("open"));
-    $("modalBg").addEventListener("click", e => {
-      if (e.target === $("modalBg")) $("modalBg").classList.remove("open");
-    });
-
-    updatePrice();
+    render();
   </script>
 </body>
 </html>

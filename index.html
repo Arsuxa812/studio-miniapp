@@ -18,6 +18,16 @@
       --green: #16a34a;
       --radius: 16px;
     }
+    body.dark {
+      --bg: #07080a;
+      --surface: #12141a;
+      --surface-hover: #1b1e27;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f5f5f7;
+      --muted: #9398a6;
+      --accent: #ffd026;
+      --accent-text: #09090b;
+    }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -37,11 +47,21 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px 10px;
+    }
+    .theme-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .topbar-row {
       display: flex;
@@ -276,7 +296,7 @@
       right: 0;
       bottom: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
+      background: color-mix(in srgb, var(--bg) 95%, transparent);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
       padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
@@ -357,8 +377,8 @@
   <div class="wrap">
     <header class="topbar">
       <div class="topbar-row">
-        <div class="brand">Конструктор заявок</div>
-        <div class="brand-tag">Демо для бизнеса</div>
+        <div class="brand">Bolshoi Studio</div>
+        <button class="theme-pill" id="themeToggle">Тёмная тема</button>
       </div>
       <div class="niche-tabs" id="nicheTabs"></div>
     </header>
@@ -650,6 +670,11 @@
 
     document.getElementById("modalClose").addEventListener("click", () => {
       document.getElementById("modalBg").classList.remove("open");
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeToggle").textContent = document.body.classList.contains("dark") ? "Светлая тема" : "Тёмная тема";
     });
 
     render();
