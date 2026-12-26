@@ -2,7 +2,7 @@
 <html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ЕГЭ 2027 · Тренажёр КИМ</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#111318" id="metaThemeColor" />
@@ -10,7 +10,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ЕГЭ 2027" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    if (/tgWebApp(?:Data|Version|Platform|StartParam)=/.test(location.hash+location.search)) {
+      const sdk = document.createElement('script');
+      sdk.src = 'https://telegram.org/js/telegram-web-app.js';
+      sdk.onload = () => window.dispatchEvent(new Event('tgReady'));
+      document.head.appendChild(sdk);
+    }
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -18,10 +25,10 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-badge">ЕГЭ 2027</span>
-        <span class="brand-title" id="brandSub">КИМ Тренажёр</span>
+        <span class="brand-title" id="brandSub">Практика</span>
       </div>
       <div class="top-right">
-        <button class="theme-btn" id="btnTheme" title="Сменить тему">🌙 Ночь</button>
+        <button class="theme-btn" id="btnTheme" title="Сменить тему">Ночь</button>
         <span class="pill pill-xp" id="pillXp">0 XP</span>
       </div>
     </header>
@@ -30,21 +37,30 @@
     <main id="screenHome" class="screen active">
       <div class="subject-bar" id="subjectBar"></div>
 
+      <section id="invite" class="invite hidden">
+        <h2>Вас вызвали на дуэль</h2>
+        <p id="challengeText"></p>
+        <button class="btn btn-primary" id="acceptDuel">Принять вызов</button>
+        <button class="btn btn-secondary" id="leaveInvite">Позже</button>
+      </section>
       <section class="hero-card">
         <div class="hero-top">
           <span class="hero-tag" id="heroTag">Формат КИМ ЕГЭ</span>
-          <span class="pill-streak" id="pillStreak">🔥 0 дн.</span>
+          <span class="pill-streak" id="pillStreak">0 дн.</span>
         </div>
         <h1 id="heroTitle">Русский язык</h1>
-        <p class="hero-sub" id="heroSub">Мультивыбор цифр 1–5 как в бланке ЕГЭ, разбор каждой строчки и работа над ошибками.</p>
+        <p class="hero-sub" id="heroSub">Мультивыбор цифр 1-5 как в бланке ЕГЭ, разбор каждой строчки и работа над ошибками.</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" id="btnExam">Вариант КИМ</button>
-          <button class="btn btn-secondary" id="btnMix">Быстрый микс</button>
+          <button class="btn btn-primary" id="btnExam">Тренировка</button>
+          <button class="btn btn-secondary" id="btnMix">Микс</button>
         </div>
+        <button class="duel-launch" id="btnDuel">
+          <span><b>Блиц-дуэль</b><small>10 вопросов · 60 секунд</small></span><span aria-hidden="true">↗</span>
+        </button>
       </section>
 
       <div class="section-head">
-        <h2>Разделы и номера КИМ</h2>
+        <h2>Разделы</h2>
         <span class="muted" id="subjectMeta">12 разделов</span>
       </div>
       <div class="topics-grid" id="topicsGrid"></div>
@@ -59,14 +75,14 @@
           <span id="quizCounter">1 / 10</span>
         </div>
       </div>
-      <div class="progress-track">
+      <div id="duelTime" role="timer" class="hidden"></div><div class="progress-track">
         <div class="progress-fill" id="quizProgress"></div>
       </div>
 
       <div class="question-card">
         <div class="q-header-row">
           <span class="q-topic-tag" id="qTopicTag">Задание</span>
-          <span class="q-type-tag" id="qTypeTag">1–5</span>
+          <span class="q-type-tag" id="qTypeTag">1-5</span>
         </div>
         <div class="q-text" id="qText"></div>
         <div class="q-context hidden" id="qContext"></div>
@@ -80,7 +96,7 @@
         <div class="rule-badge" id="ruleBadge">Верно</div>
         <div class="rule-answer" id="ruleAnswer"></div>
         <div class="rule-title">Разбор:</div>
-        <div class="rule-text" id="ruleText"></div>
+        <div class="rule-text" id="ruleText"></div><a id="origin" class="hidden" target="_blank" rel="noopener noreferrer">Посмотреть документ ↗</a>
         <button class="btn btn-primary btn-full" id="btnNext">Дальше →</button>
       </div>
     </main>
@@ -92,11 +108,22 @@
         <h2 id="resTitle">Вариант завершён</h2>
         <div class="result-score" id="resScore">10 / 12</div>
         <p class="result-sub" id="resSub">+150 XP · Точность 83%</p>
+        <section id="duelResult" class="hidden">
+          <canvas id="duelCard" width="1080" height="1350" aria-label="Карточка для репоста"></canvas>
+          <button class="btn btn-primary btn-full" id="challenge">Вызвать друга</button>
+          <button class="btn btn-secondary btn-full" id="download">Сохранить карточку</button>
+          <input readonly class="hidden" id="duelLink" aria-label="Ссылка на вызов"/>
+          <p id="shareStatus" role="status"></p>
+          <details><summary>Посмотреть разбор</summary><div id="duelReview"></div></details>
+        </section>
         <div class="result-actions">
           <button class="btn btn-primary btn-full" id="btnRetry">Новый вариант</button>
           <button class="btn btn-secondary btn-full" id="btnResultHome">На главную</button>
         </div>
       </div>
+      <a class="store" id="storeLink" href="https://t.me/bolshoistore" target="_blank" rel="noreferrer noopener">
+        <span>Нужен проект для 10-11 класса или реферат по ГОСТу?</span><b>Bolshoi Store ↗</b>
+      </a>
     </main>
 
     <!-- MISTAKES -->
@@ -150,17 +177,13 @@
         <div class="set-row">
           <div>
             <div class="set-title">Автообновление базы</div>
-            <div class="set-sub" id="verLabel">Версия 3.0.0 · обновляется само</div>
+            <div class="set-sub" id="verLabel">Версия 4.0.0</div>
           </div>
           <button class="btn btn-secondary btn-sm" id="btnCheckUpdate">Обновить</button>
         </div>
       </div>
 
-      <div class="pro-card">
-        <div class="pro-tag">СКОРО · PRO ПОДПИСКА</div>
-        <div class="pro-title">Полный доступ ко всем предметам без рекламы</div>
-        <div class="pro-sub">Сейчас все 7 предметов открыты бесплатно на этапе бета-теста. Подписка появится после выхода в Google Play и App Store.</div>
-      </div>
+      <p class="disclaimer">Все семь предметов доступны бесплатно. В заданиях использованы авторские формулировки и учебные адаптации форматов ЕГЭ.</p>
 
       <div class="settings-card">
         <a class="set-link" href="./privacy.html">Политика конфиденциальности (152-ФЗ / Google Play / App Store) →</a>
@@ -177,19 +200,15 @@
 
     <nav class="bottom-nav" id="bottomNav">
       <button class="nav-item active" data-tab="Home">
-        <span class="nav-ico">🎯</span>
         <span>Предметы</span>
       </button>
       <button class="nav-item" data-tab="Mistakes">
-        <span class="nav-ico">🛠️</span>
         <span>Ошибки <b id="navMistakeBadge" class="badge hidden">0</b></span>
       </button>
       <button class="nav-item" data-tab="Progress">
-        <span class="nav-ico">📊</span>
         <span>Прогресс</span>
       </button>
       <button class="nav-item" data-tab="Settings">
-        <span class="nav-ico">⚙️</span>
         <span>Настройки</span>
       </button>
     </nav>
@@ -197,6 +216,9 @@
 
   <script src="questions.js"></script>
   <script src="subjects_extra.js"></script>
+  <script src="answers.js"></script>
+  <script src="blitz.js"></script>
+  <script src="duel.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

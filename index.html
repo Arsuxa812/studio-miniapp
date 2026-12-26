@@ -677,6 +677,7 @@
       document.getElementById("themeToggle").textContent = document.body.classList.contains("dark") ? "Светлая тема" : "Тёмная тема";
     });
 
+    if (location.hash === "#leather") state.nicheIdx = 2;
     render();
   </script>
 </body>

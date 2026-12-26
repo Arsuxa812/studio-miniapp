@@ -1,11 +1,11 @@
 {
-  "name": "ЕГЭ Русский 2027 · Блиц",
-  "short_name": "ЕГЭ Русский",
-  "description": "Быстрый тренажёр тестовой части ЕГЭ по русскому языку в стиле ПДД 2026",
+  "name": "ЕГЭ 2027 · Семь предметов",
+  "short_name": "ЕГЭ 2027",
+  "description": "Тренажёр с разбором ответов и блиц-дуэлями",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#0d1117",
+  "background_color": "#111318",
+  "theme_color": "#111318",
   "orientation": "portrait",
   "icons": [
     {
@@ -17,6 +17,17 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "scope": "./",
+  "shortcuts": [
+    {
+      "name": "Блиц-дуэль",
+      "url": "./index.html?mode=blitz"
+    },
+    {
+      "name": "Быстрый микс",
+      "url": "./index.html?mode=mix"
     }
   ]
 }

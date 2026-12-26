@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bolshoi Studio | Конструкторы заказов и мини-приложения</title>
+<meta name="description" content="Конструкторы заказов для ВКонтакте, Телеграма и Макса от 5 500 ₽. Попробуйте четыре демо и рассчитайте стоимость.">
+<meta property="og:image" content="brand/bolshoi_studio_banner.png">
+<meta name="theme-color" content="#070707">
+<style>
+@font-face{font-family:Onest;src:url(assets/onest-cyrillic-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0400-052F,U+20BD}
+@font-face{font-family:Onest;src:url(assets/onest-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;color:#131311;background:#f8f7f4;font:16px/1.5 Onest,Arial,sans-serif;font-variant-numeric:tabular-nums}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #e29b26;outline-offset:4px}
+.wrap{width:min(1190px,90%);margin:auto}header,footer{background:#070707;color:#f9f8f5}
+nav,.line,.brand,.links,.cost,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:22px}
+nav{height:86px;border-bottom:1px solid #ffffff36;position:relative;z-index:2}.brand{gap:12px;font-weight:720;letter-spacing:-.05em;font-size:23px}
+.brand:before{content:'';height:19px;width:30px;border:2px solid #efbc78;border-radius:100%;transform:rotate(-25deg);box-shadow:inset 4px 0 #efbc78}
+.links,nav>a:last-child{font-size:15px}.links{gap:32px;color:#d2cfcb}nav a:hover,footer a:hover{color:#efbc78}
+.hero{position:relative;isolation:isolate;padding:clamp(72px,8vw,123px) 0 96px}
+.sky{position:absolute;inset:0 -4% 0 auto;width:55%;overflow:hidden;z-index:-1;pointer-events:none}
+.sky{mask-image:radial-gradient(ellipse at center,#000 47%,transparent 73%)}.sky img{position:absolute;width:182%;right:0;top:50%;transform:translateY(-50%)}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.06em;line-height:1.04;font-weight:530}
+h1{font-size:clamp(50px,5.55vw,82px);max-width:9.1em}
+.hero p{margin:25px 0 38px;color:#c7c4c0;max-width:470px;width:48%;font-size:clamp(17px,1.48vw,21px)}
+.cta{display:inline-flex;align-items:center;justify-content:space-between;background:#efbc78;border-radius:100px;padding:17px 25px;color:#111;gap:28px;font-weight:600;cursor:pointer;border:none;font-family:inherit;font-size:16px}
+.cta:hover{background:#ffcf91}.cta:after,.case h3:after{content:'↗';font:23px/1 Arial}
+.hero .cta:after{content:'↓'}.hero .plain{margin-left:25px}
+.plain{border-bottom:1px solid;padding-bottom:3px}
+section{padding:80px 0}h2{font-size:clamp(39px,4.4vw,62px)}
+.line{margin-bottom:36px;align-items:baseline}.line p,.case p,.terms{color:#64635f}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 28px}.case{min-width:0}
+.frame{overflow:hidden;aspect-ratio:1.66;border-radius:12px;background:#1a1918}.frame img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.case:hover img{transform:scale(1.035)}.case h3{display:flex;align-items:center;justify-content:space-between;margin:16px 0 5px}
+h3{font-size:clamp(24px,2.1vw,31px);letter-spacing:-.043em;font-weight:570;line-height:1.2}
+.case p{max-width:34em}.case:first-child img{object-position:center 55%}.case:nth-child(3) img{object-position:center 50%}.case:last-child img{object-position:center 30%}
+#prices{border-top:1px solid #ceccc6}.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tier{padding:30px;border:1px solid #d5d3cc;border-radius:14px;display:flex;flex-direction:column;align-items:start;gap:23px}
+.tier:nth-child(2){background:#181817;color:white;border-color:#181817}
+.tier b,.cost b{font-size:clamp(31px,3vw,46px);letter-spacing:-.045em;line-height:1.12;font-weight:550}
+.tier p{flex:1;opacity:.82}.tier a{font-weight:550}.tier a:hover{color:#b16b17}
+.terms{margin-top:22px}.calculator{background:#ebe9e3}
+.calc{display:grid;grid-template-columns:1.2fr 1fr;gap:8%;align-items:start}
+fieldset{border:0;padding:0;margin:0 0 28px;min-width:0}legend{font-weight:600;margin-bottom:12px;padding:0;font-size:19px}
+label{cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 0}label span{flex:1}label b{font-weight:520;white-space:nowrap}label+label{border-top:1px solid #cdcbc5}input{width:19px;height:19px;margin:0;accent-color:#171716}
+.platforms{display:flex;gap:8px;flex-wrap:wrap}.platforms label{background:#faf9f7;border-radius:100px;padding:11px 18px;border:0}
+.platforms label:has(:checked){background:#141412;color:white}.platforms input{position:absolute;opacity:0;width:1px}.platforms label:has(:focus-visible){outline:2px solid #b87d2b}
+aside{background:#131312;color:white;padding:36px;border-radius:14px}aside small{color:#d4cfc8}
+.cost{border-top:1px solid #ffffff35;padding:24px 0;align-items:baseline;gap:10px;margin-top:24px;flex-wrap:wrap}
+.cost+.cost{margin:0}.cost b{white-space:nowrap}.cost+.cost b{font-size:24px}
+aside .cta{margin-top:10px;width:100%}#copy{color:#fff;font:inherit;background:none;border:0;border-bottom:1px solid;cursor:pointer;margin-top:18px;padding:0 0 4px}
+#brief{width:100%;margin-top:15px;min-height:110px;font:inherit}footer .wrap{padding:48px 0;flex-wrap:wrap}
+@media(max-width:850px){.hero .plain{display:none}.links{gap:15px}.tiers{grid-template-columns:1fr}.tier{gap:15px}.calc{gap:4%}aside{padding:24px}.line{flex-direction:column;gap:12px}.sky{width:51%}}
+@media(max-width:680px){nav{height:69px}.brand{font-size:19px;gap:9px}.brand:before{width:23px;height:15px}.links{display:none}nav>a:last-child{font-size:14px}.hero{padding:0 0 38px;display:flex;flex-direction:column;align-items:start}.sky{position:relative;inset:auto;width:100%;height:clamp(185px,54vw,295px)}.sky img{width:182%;right:0}h1{font-size:clamp(37px,9.45vw,55px);max-width:100%}.hero p{margin:18px 0 24px;width:100%;font-size:16px}.hero .cta{width:100%}.wrap{width:89%}section{padding:46px 0}.line{margin-bottom:25px}.cases,.calc{grid-template-columns:1fr;gap:28px}.calc{gap:0}.case h3{margin-top:13px}.case p,label{font-size:15px}.tier{padding:23px}.platforms label{padding:10px 12px}.platforms{gap:6px}aside{padding:22px}.cost{margin-top:16px;padding:18px 0}.cta{padding:15px 19px;gap:14px}footer .wrap{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.frame img{transition:none}}
+</style></head>
+<body><header><div class="wrap">
+<nav><a class="brand" href="#top">Bolshoi Studio</a><div class="links"><a href="#cases">Примеры</a><a href="#prices">Тарифы</a><a href="#calc">Калькулятор</a></div><a href="https://t.me/Arsuxajayz">Написать Арсению ↗</a></nav>
+<div class="hero" id="top"><div class="sky"><img src="brand/bolshoi_studio_banner.png" alt=""></div>
+<h1>Заказ начинается<br>с выбора</h1>
+<p>Соберу мини-приложение для вашей мастерской. Покупатель выберет модель, цвет и размер, а вы получите готовую заявку.</p>
+<div style="width:100%"><a class="cta" href="#cases">Открыть примеры</a><a class="plain" href="#calc">Рассчитать стоимость</a></div></div></div></header>
+<main><div class="wrap"><section id="cases"><div class="line"><h2>Попробуйте сами</h2><p>Четыре демо, которые можно открыть с телефона.</p></div>
+<div class="cases">
+<a class="case" href="taki_craft_demo.html"><div class="frame"><img src="assets/taki/wall_3.jpg" alt="Вышивка на тёмной ткани"></div><h3>Тафтинг и вышивка</h3><p>Выберите размер ковра или вышивку на одежде и добавьте свой эскиз в пример заказа.</p></a>
+<a class="case" href="index.html"><div class="frame"><img src="assets/jewelry.jpg" alt="Кольцо с зелёным камнем"></div><h3>Украшения</h3><p>Примерьте к выбранной модели разные камни и сравните стоимость вариантов.</p></a>
+<a class="case" href="index.html#leather"><div class="frame"><img loading="lazy" src="assets/leather.png" alt="Набор с кожаной обложкой"></div><h3>Кожа и подарки</h3><p>Соберите подарок, выберите цвет кожи и добавьте гравировку.</p></a>
+<a class="case" href="ege_rus/index.html"><div class="frame"><img loading="lazy" src="assets/studio_exam.jpg" alt="Преподаватель у доски"></div><h3>ЕГЭ 2027</h3><p>Проверьте себя в блиц-дуэли. Десять вопросов, одна минута и разбор ошибок.</p></a>
+</div></section>
+<section id="prices"><div class="line"><h2>Стоимость запуска</h2><p>Одна площадка на выбор включена в любой тариф.</p></div>
+<div class="tiers">
+<article class="tier"><h3>Старт</h3><b>5 500 ₽</b><p>Фотографии работ, выбор модели и размера, загрузка эскиза и заявка мастеру.</p><a class="plain" href="#calc" data-level="0">Выбрать старт</a></article>
+<article class="tier"><h3>Оптимум</h3><b>8 500 ₽</b><p>Всё из старта, плюс палитра цветов и расчёт цены по вашей таблице размеров.</p><a class="plain" href="#calc" data-level="1">Выбрать оптимум</a></article>
+<article class="tier"><h3>Максимум</h3><b>10 500 ₽</b><p>Всё из оптимума, плюс статус заказа для покупателя и аналитика заявок из рекламы.</p><a class="plain" href="#calc" data-level="2">Выбрать максимум</a></article>
+</div><p class="terms">Можно разместить приложение у себя. Размещение у студии стоит 500 ₽ в месяц, с автоматической таблицей заявок и поддержкой 1 500 ₽ в месяц.</p></section></div>
+<section class="calculator" id="calc"><div class="wrap"><div class="line"><h2>Рассчитайте свой вариант</h2></div>
+<div class="calc"><form id="options"><fieldset><legend>Где покупатель оформит заказ?</legend><div class="platforms"><label><input type="radio" name="platform" value="ВКонтакте" checked>ВКонтакте</label><label><input type="radio" name="platform" value="Телеграм">Телеграм</label><label><input type="radio" name="platform" value="Макс">Макс</label></div></fieldset>
+<fieldset><legend>Что добавить к старту?</legend>
+<label><input type="checkbox" id="palette"><span>Палитра и расчёт по размерам</span><b>+3 000 ₽</b></label>
+<label><input type="checkbox" id="analytics"><span>Статус заказа и аналитика</span><b>+2 000 ₽</b></label></fieldset>
+<fieldset><legend>Размещение и поддержка</legend><label><input type="radio" name="support" value="0" checked><span>Свой сервер</span><b>0 ₽</b></label><label><input type="radio" name="support" value="500"><span>Размещение у студии</span><b>500 ₽/мес.</b></label><label><input type="radio" name="support" value="1500"><span>Размещение, таблица и поддержка</span><b>1 500 ₽/мес.</b></label></fieldset></form>
+<aside><div aria-live="polite"><small id="where"></small><h3 id="tier"></h3><div class="cost">Запуск <b id="price"></b></div><div class="cost">Каждый месяц <b id="monthly"></b></div></div>
+<a class="cta" id="talk" href="https://t.me/Arsuxajayz">Обсудить с Арсением</a>
+<button id="copy" type="button">Скопировать расчёт</button><textarea hidden readonly id="brief" aria-label="Расчёт"></textarea></aside>
+</div></div></section></main>
+<footer><div class="wrap"><a class="brand" href="#top">Bolshoi Studio</a><a class="plain" href="https://t.me/bolshoistudio_bot">Открыть студию в Телеграме ↗</a><a href="https://t.me/Arsuxajayz">Связаться с Арсением ↗</a></div></footer>
+<script>
+const el=id=>document.getElementById(id), money=x=>x.toLocaleString('ru-RU')+' ₽';
+function refresh(){
+ const a=el('palette').checked,b=el('analytics').checked,f=new FormData(el('options')),p=f.get('platform'),m=money(+f.get('support')),n=money(5500+3000*a+2000*b);
+ const title=a?(b?'Максимум':'Оптимум'):(b?'Старт со статусом и аналитикой':'Старт');
+ el('where').textContent=p;el('tier').textContent=title;el('price').textContent=n;el('monthly').textContent=m;
+ el('brief').value='Здравствуйте! Меня интересует конструктор для площадки «'+p+'». Выбрал вариант «'+title+'». Запуск '+n+', в месяц '+m+'. Что нужно для начала?';
+ el('talk').href='https://t.me/Arsuxajayz?text='+encodeURIComponent(el('brief').value);
+ el('brief').hidden=true;el('copy').textContent='Скопировать расчёт'
+}
+document.querySelectorAll('[data-level]').forEach(x=>x.onclick=()=>{el('palette').checked=x.dataset.level>0;el('analytics').checked=x.dataset.level>1;refresh()});
+el('options').onchange=refresh;el('options').onsubmit=e=>e.preventDefault();
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('brief').value);el('copy').textContent='Расчёт скопирован'}catch{el('brief').hidden=false;el('brief').select()}};
+refresh()
+</script></body></html>

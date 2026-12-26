@@ -2,26 +2,35 @@
   const STORAGE_KEY = "ege_all_v3";
   const THEME_KEY = "ege_theme_v3";
 
-  // Safe Telegram WebApp init
-  try {
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-  } catch (_) {}
-
-  // Register Service Worker for OTA auto-updates & offline cache
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const VERSION = "4.0.0";
+  const A = window.EgeAnswers, D = window.EgeDuel;
+  let clock, invite, lastUrl, deferredUpdate=false;
+  const query = new URLSearchParams(location.search);
+  function telegram() {
+    const tg = window.Telegram?.WebApp;
+    try { tg?.ready(); tg?.expand(); } catch (_) {}
+    return tg;
+  }
+  const tg = telegram();
+  window.addEventListener("tgReady",telegram);
+  let service;
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    const controlled=!!navigator.serviceWorker.controller;
+    service = navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>null);
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if (!controlled) return;
+      if (document.querySelector("#screenQuiz.active,#screenResult.active")) deferredUpdate=true;
+      else location.reload();
+    });
   }
 
   const SUBJECTS = [
-    { id: "rus", name: "Русский", full: "Русский язык", sub: "12 номеров КИМ · 1 000+ вариантов из словника ФИПИ", dynamic: true },
+    { id: "rus", name: "Русский", full: "Русский язык", sub: "Орфография, ударения, грамматика и пунктуация", dynamic: true },
     { id: "math_prof", name: "Математика", full: "Математика (профиль)", sub: "Планиметрия, векторы, стереометрия, вероятность, уравнения, производная" },
-    { id: "obshestvo", name: "Обществознание", full: "Обществознание", sub: "Мультивыбор 1–5: человек, экономика, социум, политика, право РФ" },
-    { id: "history", name: "История", full: "История России", sub: "Мультивыбор 1–5: даты, правители, реформы, ВОВ, культура IX–XX вв." },
+    { id: "obshestvo", name: "Обществознание", full: "Обществознание", sub: "Человек, экономика, общество, политика, право РФ и анализ данных" },
+    { id: "history", name: "История", full: "История России", sub: "Хронология, деятели, культура и разбор исторических источников" },
     { id: "informatics", name: "Информатика", full: "Информатика", sub: "Фано, кодирование, комбинаторика, объём, системы счисления, логика" },
-    { id: "english", name: "Английский", full: "Английский язык", sub: "Грамматика (№19–24), словообразование (№25–29), лексика (№30–36)" },
+    { id: "english", name: "Английский", full: "Английский язык", sub: "Грамматика (№19-24), словообразование (№25-29), лексика (№30-36)" },
     { id: "biology", name: "Биология", full: "Биология", sub: "Цитология, генетика, ботаника, зоология, анатомия, эволюция и экология" }
   ];
 
@@ -35,7 +44,7 @@
       if (raw) {
         const s = JSON.parse(raw);
         return {
-          subject: s.subject || "rus",
+          subject: Object.hasOwn(subjById,s.subject) ? s.subject : "rus",
           xp: s.xp || 0,
           solved: s.solved || 0,
           correct: s.correct || 0,
@@ -51,6 +60,12 @@
   }
 
   let state = loadState();
+  const sectionName = q => q.section || (q.topic || "Общее").split(":")[0].trim();
+  const lookup = new Map(Object.values(EXTRA).flat().map(x=>[x.id,x]));
+  state.mistakes=state.mistakes.filter(m=>m && typeof m.id==="string").map(m=>{
+    const current=lookup.get(m.id);
+    return current ? {...current,subject:m.subject,statKey:m.subject+":"+sectionName(current)} : m;
+  });
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
   }
@@ -65,7 +80,7 @@
     const meta = $("metaThemeColor");
     if (meta) meta.setAttribute("content", t === "light" ? "#ffffff" : "#111318");
     const btn = $("btnTheme");
-    if (btn) btn.textContent = t === "light" ? "☀️ День" : "🌙 Ночь";
+    if (btn) btn.textContent = t === "light" ? "День" : "Ночь";
     const btn2 = $("btnTheme2");
     if (btn2) btn2.textContent = t === "light" ? "Включить Ночь" : "Включить День";
   }
@@ -100,7 +115,7 @@
 
   let session = {
     mode: "exam",
-    modeTitle: "Вариант КИМ",
+    modeTitle: "Практика",
     subjectId: "rus",
     topicKey: null,
     queue: [],
@@ -112,6 +127,9 @@
   };
 
   function showScreen(name) {
+    if(name==="Home" && deferredUpdate){location.reload();return}
+    if(name!=="Quiz") clearInterval(clock);
+    window.scrollTo(0,0);
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     const el = $("screen" + name);
     if (el) el.classList.add("active");
@@ -120,7 +138,7 @@
   }
 
   function updateHeader() {
-    $("pillStreak").textContent = "🔥 " + state.streak + " дн.";
+    $("pillStreak").textContent = state.streak + " дн.";
     $("pillXp").textContent = state.xp + " XP";
     const badge = $("navMistakeBadge");
     if (state.mistakes.length > 0) {
@@ -140,15 +158,15 @@
     const list = EXTRA[subjId] || [];
     const byTopic = new Map();
     list.forEach(q => {
-      const name = (q.topic || "Общее").split(":")[0].trim();
+      const name = sectionName(q);
       if (!byTopic.has(name)) byTopic.set(name, []);
       byTopic.get(name).push(q);
     });
     return [...byTopic.entries()].map(([name, items], idx) => ({
       id: `${subjId}:${name}`,
-      num: items[0].kim || `Раздел ${idx + 1}`,
+      num: items.every(x=>x.kim===items[0].kim) && items[0].kim || `Раздел ${idx + 1}`,
       name,
-      desc: `${items.length} заданий КИМ`,
+      desc: "Заданий · "+items.length,
       items
     }));
   }
@@ -175,7 +193,7 @@
     const cur = subjById[state.subject] || SUBJECTS[0];
     $("heroTitle").textContent = cur.full;
     $("heroSub").textContent = cur.sub;
-    $("heroTag").textContent = cur.dynamic ? "Формат КИМ · ∞ генерация" : `Формат КИМ · ${(EXTRA[cur.id] || []).length} заданий`;
+    $("heroTag").textContent = cur.dynamic ? "Тренажёр · 12 тем" : `Задачи · ${(EXTRA[cur.id] || []).length} задания`;
 
     const grid = $("topicsGrid");
     grid.innerHTML = "";
@@ -218,6 +236,8 @@
   }
 
   function startSession(mode, title, queue, subjectId, topicKey = null) {
+    clearInterval(clock);
+    $("duelTime").classList.toggle("hidden",mode!=="duel");
     session = { mode, modeTitle: title, subjectId, topicKey, queue, idx: 0, roundCorrect: 0, roundXp: 0, selected: new Set(), answered: false };
     $("quizModeLabel").textContent = title;
     showScreen("Quiz");
@@ -228,10 +248,10 @@
     const sid = state.subject;
     if (sid === "rus") {
       const q = RUS_TOPICS.map(t => Object.assign(window.generateEgeQuestion(t.id), { subject: "rus", statKey: `rus:${t.id}` }));
-      startSession("exam", "Русский · КИМ", q, "rus");
+      startSession("exam", "Русский · Практика", q, "rus");
     } else {
-      const list = shuffle(EXTRA[sid] || []).slice(0, 12).map(x => Object.assign({}, x, { subject: sid, statKey: `${sid}:${(x.topic || "Общее").split(":")[0].trim()}` }));
-      startSession("exam", `${subjById[sid].name} · КИМ`, list, sid);
+      const list = shuffle(EXTRA[sid] || []).slice(0, 12).map(x => Object.assign({}, x, { subject: sid, statKey: `${sid}:${sectionName(x)}` }));
+      startSession("exam", `${subjById[sid].name} · Практика`, list, sid);
     }
   }
 
@@ -245,7 +265,7 @@
       }
       startSession("mix", "Русский · Микс", q, "rus");
     } else {
-      const list = shuffle(EXTRA[sid] || []).slice(0, 8).map(x => Object.assign({}, x, { subject: sid, statKey: `${sid}:${(x.topic || "Общее").split(":")[0].trim()}` }));
+      const list = shuffle(EXTRA[sid] || []).slice(0, 8).map(x => Object.assign({}, x, { subject: sid, statKey: `${sid}:${sectionName(x)}` }));
       startSession("mix", `${subjById[sid].name} · Микс`, list, sid);
     }
   }
@@ -274,6 +294,7 @@
       finishSession();
       return;
     }
+    window.scrollTo(0,0);
     session.answered = false;
     session.selected = new Set();
     const q = session.queue[session.idx];
@@ -283,7 +304,7 @@
     $("quizCounter").textContent = `${session.idx + 1} / ${total}`;
     $("quizProgress").style.width = Math.round((session.idx / total) * 100) + "%";
     $("qTopicTag").textContent = `${subjName} · ${q.kim || q.topic}`;
-    $("qTypeTag").textContent = q.multi ? "Несколько цифр (1–5)" : "Один ответ";
+    $("qTypeTag").textContent = ({order:"Последовательность",match:"Соответствие",text:"Краткий ответ",number:"Число",pair:"Два ответа"})[q.kind] || (q.multi ? "Выберите несколько" : "Один ответ");
     $("qText").textContent = q.q;
 
     if (q.context) {
@@ -294,14 +315,24 @@
     }
 
     $("ruleCard").classList.add("hidden");
-    $("btnCheck").classList.toggle("hidden", !q.multi);
+    const check = $("btnCheck");
+    check.disabled = false;
+    check.classList.toggle("hidden",!!q.options && !q.multi);
+    $("origin").classList.add("hidden");
 
     const list = $("optionsList");
     list.innerHTML = "";
+    session.read=null;
+    if(!q.options) {
+      session.read=A.fields(q,list,check,evaluateCurrent);
+      return;
+    }
     q.options.forEach((optText, i) => {
       const btn = document.createElement("button");
       btn.className = "opt-btn";
-      btn.innerHTML = `<span class="opt-num">${i + 1}</span><span>${optText}</span>`;
+      const num=document.createElement("span"), text=document.createElement("span");
+      num.className="opt-num"; num.textContent=i+1; text.textContent=optText;
+      btn.append(num,text);
       btn.addEventListener("click", () => {
         if (session.answered) return;
         if (!q.multi) {
@@ -324,14 +355,14 @@
   function evaluateCurrent() {
     if (session.answered) return;
     const q = session.queue[session.idx];
-    if (q.multi && session.selected.size === 0) return;
-    session.answered = true;
+    if (session.finished || (q.multi && !session.selected.size) || $("btnCheck").disabled) return;
+    if(session.mode==="duel" && tick())return;
+    session.answered=true;
     $("btnCheck").classList.add("hidden");
-
-    const chosen = [...session.selected].sort((a, b) => a - b);
-    const expected = [...q.correct].sort((a, b) => a - b);
-    const isOk = chosen.length === expected.length && chosen.every((v, idx) => v === expected[idx]);
-
+    const chosen = session.read ? session.read() : [...session.selected].sort((a,b)=>a-b);
+    const expected=q.correct || [];
+    const isOk = A.evaluate(q,chosen);
+    document.querySelectorAll("#optionsList input,#optionsList select").forEach(c=>c.disabled=true);
     touchStreak();
     state.solved += 1;
     const sk = q.statKey || `${q.subject}:${q.topic}`;
@@ -357,6 +388,13 @@
     saveState();
     updateHeader();
 
+    if(session.mode==="duel") {
+      session.marks.push(isOk);
+      session.idx++;
+      if(session.idx===10) finishSession();
+      else renderQuestion();
+      return;
+    }
     const btns = [...$("optionsList").querySelectorAll(".opt-btn")];
     btns.forEach((b, i) => {
       b.disabled = true;
@@ -366,22 +404,68 @@
     });
 
     const badge = $("ruleBadge");
-    badge.textContent = isOk ? "Верно! +15 XP" : "Ошибка — добавлено в «Ошибки»";
+    badge.textContent = isOk ? "Верно! +15 XP" : "Добавлено в «Ошибки»";
     badge.className = "rule-badge " + (isOk ? "ok" : "bad");
-    $("ruleAnswer").textContent = q.multi
-      ? "Ответ в бланк КИМ: " + expected.map(i => i + 1).join("")
-      : "Верный ответ: " + q.options[expected[0]];
-    $("ruleText").textContent = q.rule;
+    $("ruleAnswer").textContent="Верный ответ: "+A.answer(q);
+    $("ruleText").textContent=q.rule;
+    if(q.source && q.source.startsWith("https://")){
+      $("origin").href=q.source;
+      $("origin").classList.remove("hidden");
+    }
     $("ruleCard").classList.remove("hidden");
+    $("ruleCard").scrollIntoView({block:"nearest"});
   }
 
+  function tick() {
+    if(session.mode!=="duel" || session.finished)return true;
+    const left=Math.max(0,session.end-Date.now());
+    $("duelTime").textContent=Math.ceil(left/1000)+" с";
+    $("duelTime").classList.toggle("urgent",left<=10000);
+    if(!left){finishSession();return true}
+    return false;
+  }
+  function startDuel(rival=null) {
+    const subject=rival?.subject || state.subject;
+    const seed=rival?.seed ?? Math.floor(Math.random()*4294967296);
+    $("invite").classList.add("hidden");
+    state.subject=subject;
+    startSession("duel","Блиц",D.round(subject,seed),subject);
+    Object.assign(session,{rival,seed,end:Date.now()+60000,marks:[]});
+    tick();
+    clock=setInterval(tick,150);
+  }
   function finishSession() {
-    const total = session.queue.length || 1;
-    const pct = Math.round((session.roundCorrect / total) * 100);
-    $("resEmoji").textContent = pct >= 80 ? "ОТЛИЧНО" : pct >= 50 ? "ХОРОШО" : "НУЖНА ПРАКТИКА";
-    $("resTitle").textContent = "Вариант завершён";
-    $("resScore").textContent = `${session.roundCorrect} / ${total}`;
-    $("resSub").textContent = `+${session.roundXp} XP · Точность ${pct}%`;
+    if(session.finished)return;
+    session.finished=true;
+    clearInterval(clock);
+    const total=session.queue.length, score=session.roundCorrect, pct=Math.round(score/total*100);
+    const duel=session.mode==="duel";
+    $("resEmoji").textContent=duel ? subjById[session.subjectId].name : pct>=80?"ОТЛИЧНО":pct>=50?"ХОРОШО":"НУЖНА ПРАКТИКА";
+    $("resTitle").textContent=duel ? (session.idx<10?"Время вышло":"Блиц-дуэль") : "Тренировка завершена";
+    $("resScore").textContent=score+" / "+total;
+    $("resSub").textContent="+"+session.roundXp+" XP · Точность "+pct+"%";
+    $("btnRetry").textContent=duel?"Новая дуэль":"Ещё раз";
+    $("duelResult").classList.toggle("hidden",!duel);
+    if(duel) {
+      const elapsed=Math.max(100,Math.min(60000,Math.ceil((Date.now()+60000-session.end)/100)*100));
+      $("resSub").textContent=D.seconds(elapsed)+" · Ответов "+session.idx+" · +"+session.roundXp+" XP\n"+D.outcome(score,elapsed,session.rival);
+      lastUrl=D.link({subject:session.subjectId,seed:session.seed,elapsed,score});
+      $("duelLink").value=lastUrl;
+      $("duelLink").classList.add("hidden");
+      $("shareStatus").textContent="";
+      const canvas=$("duelCard");
+      const ok=D.draw(canvas,subjById[session.subjectId].name,score,elapsed,session.marks,session.seed,document.documentElement.dataset.theme==="light");
+      canvas.classList.toggle("hidden",!ok);
+      $("download").classList.toggle("hidden",!ok);
+      $("duelReview").replaceChildren();
+      $("duelReview").parentNode.open=false;
+      session.queue.forEach((q,i)=>{
+        const row=document.createElement("p");
+        const status=session.marks[i]==null?"Без ответа":session.marks[i]?"Верно":"Ошибка";
+        row.textContent=(i+1)+". "+q.q+"\n"+status+" · "+A.answer(q)+"\n"+q.rule;
+        $("duelReview").appendChild(row);
+      });
+    }
     showScreen("Result");
   }
 
@@ -396,14 +480,12 @@
     box.innerHTML = `<button class="btn btn-primary btn-full" id="btnDrillMistakes" style="margin-bottom:12px">Отработать ошибки (${state.mistakes.length})</button>`;
     state.mistakes.forEach(q => {
       const sName = (subjById[q.subject] || {}).name || "ЕГЭ";
-      const ans = q.multi ? q.correct.map(i => i + 1).join("") : q.options[q.correct[0]];
       const div = document.createElement("div");
       div.className = "mistake-item";
-      div.innerHTML = `
-        <div class="mistake-q">${sName} · ${q.topic}</div>
-        <div class="mistake-a">Верно: ${ans}</div>
-        <div class="mistake-r">${q.rule}</div>
-      `;
+      for(const [name,value] of [["mistake-q",sName+" · "+q.q],["mistake-a","Верно: "+A.answer(q)],["mistake-r",q.rule]]) {
+        const node=document.createElement("div");
+        node.className=name; node.textContent=value; div.appendChild(node);
+      }
       box.appendChild(div);
     });
     $("btnDrillMistakes").addEventListener("click", startMistakes);
@@ -430,18 +512,50 @@
     });
   }
 
-  // Auto-update version check
-  function checkUpdate(manual = false) {
-    fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
-      .then(r => r.json())
-      .then(v => {
-        $("verLabel").textContent = `Версия ${v.version} (${v.updated_at}) · актуально`;
-        if (manual) location.reload();
-      })
-      .catch(() => {
-        if (manual) $("verLabel").textContent = "Оффлайн-режим (кэш)";
-      });
+  async function checkUpdate() {
+    const label=$("verLabel");
+    try {
+      const response=await fetch("./version.json?t="+Date.now(),{cache:"no-store"});
+      if(!response.ok)throw Error();
+      const v=await response.json();
+      if(v.version===VERSION){
+        label.textContent="Версия "+VERSION+" · актуально";
+        return;
+      }
+      label.textContent="Доступна версия "+v.version;
+      const registration=await service;
+      if(registration)await registration.update();
+      else label.textContent+=" · откройте приложение заново";
+    } catch {label.textContent="Версия "+VERSION+" · нет связи с сервером"}
   }
+  $("btnDuel").onclick=()=>startDuel();
+  $("acceptDuel").onclick=()=>startDuel(invite);
+  $("leaveInvite").onclick=()=>$("invite").classList.add("hidden");
+  $("challenge").onclick=async()=>{
+    const text="Мой результат в блиц-дуэли по предмету «"+subjById[session.subjectId].name+"» "+session.roundCorrect+"/10. Попробуй за 60 секунд!";
+    if(navigator.share){
+      try { await navigator.share({title:"ЕГЭ 2027",text,url:lastUrl}); return; }
+      catch(e) { if(e.name==="AbortError")return; }
+    }
+    const box=$("duelLink");
+    box.classList.remove("hidden");
+    try{
+      await navigator.clipboard.writeText(text+" "+lastUrl);
+      $("shareStatus").textContent="Приглашение скопировано";
+    } catch {
+      box.focus();box.select();
+      $("shareStatus").textContent="Скопируйте ссылку на дуэль";
+    }
+  };
+  $("download").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=$("duelCard").toDataURL("image/png");a.download="ege-duel.png";
+    a.click();
+  };
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden && document.querySelector("#screenQuiz.active") && session.mode==="duel")tick();
+    else if(!document.hidden)checkUpdate();
+  });
 
   // Bindings
   $("btnTheme").addEventListener("click", toggleTheme);
@@ -453,7 +567,12 @@
   $("btnNext").addEventListener("click", () => { session.idx += 1; renderQuestion(); });
   $("btnBackHome").addEventListener("click", () => { renderHome(); showScreen("Home"); });
   $("btnRetry").addEventListener("click", () => {
-    if (session.mode === "exam") startExam();
+    if (session.mode==="duel")startDuel();
+    else if(session.mode==="topic") {
+      if(session.subjectId==="rus")startRusTopic(session.topicKey);
+      else startExtraTopic(session.subjectId,getExtraTopics(session.subjectId).find(t=>t.id===session.topicKey));
+    }
+    else if (session.mode === "exam") startExam();
     else if (session.mode === "mistakes" && state.mistakes.length) startMistakes();
     else startMix();
   });
@@ -461,8 +580,9 @@
   $("btnReset").addEventListener("click", () => {
     if (!confirm("Удалить весь прогресс, стрик и сохранённые ошибки с этого устройства?")) return;
     state = { subject: "rus", xp: 0, solved: 0, correct: 0, streak: 0, lastDay: "", byKey: {}, bySubject: {}, mistakes: [] };
-    saveState();
-    renderProgress();
+    applyTheme("dark");
+    try {localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(THEME_KEY)} catch {}
+    renderMistakes(); renderProgress();
     renderHome();
     alert("Все локальные данные удалены.");
   });
@@ -477,7 +597,14 @@
     });
   });
 
-  checkUpdate(false);
+  checkUpdate();
   renderHome();
   showScreen("Home");
+  const raw=query.get("tgWebAppStartParam") || query.get("startapp") || tg?.initDataUnsafe?.start_param;
+  invite=D.parse(raw);
+  if(invite){
+    $("challengeText").textContent=subjById[invite.subject].name+" · у друга "+invite.score+"/10 за "+D.seconds(invite.elapsed)+". Те же 10 вопросов за 60 секунд. При равном счёте побеждает быстрейший.";
+    $("invite").classList.remove("hidden");
+  } else if(query.get("mode")==="blitz") startDuel();
+  else if(query.get("mode")==="mix")startMix();
 })();
