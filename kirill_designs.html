@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru" data-style="street">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TaKi_CRAFT · 3 концепции дизайна VK Mini App</title>
+  <style>
+    /* ===== 1. STREETWEAR DARK (Дерзкий кастом / худи и ковры) ===== */
+    [data-style="street"] {
+      --bg: #0c0d10;
+      --surface: #15171d;
+      --surface2: #1e212a;
+      --border: rgba(255,255,255,0.09);
+      --text: #f5f6f8;
+      --muted: #8f95a3;
+      --accent: #d9f94b;
+      --accent-fg: #0c0d10;
+      --accent-soft: rgba(217, 249, 75, 0.14);
+      --radius: 16px;
+      --font-head: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --shadow: 0 12px 30px rgba(0,0,0,0.45);
+      --hero-bg: linear-gradient(145deg, #1b1e28, #101218);
+    }
+
+    /* ===== 2. APPLE MINIMAL LIGHT (Чистый бренд-шоп) ===== */
+    [data-style="minimal"] {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface2: #f0f1f4;
+      --border: rgba(0,0,0,0.08);
+      --text: #111114;
+      --muted: #6e6e73;
+      --accent: #111114;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(17, 17, 20, 0.08);
+      --radius: 18px;
+      --font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      --shadow: 0 8px 24px rgba(0,0,0,0.06);
+      --hero-bg: #ffffff;
+    }
+
+    /* ===== 3. WARM CRAFT ATELIER (Тёплый крафт / ручная работа) ===== */
+    [data-style="craft"] {
+      --bg: #f4efe8;
+      --surface: #fbf8f3;
+      --surface2: #ede5da;
+      --border: rgba(66, 44, 28, 0.12);
+      --text: #261b14;
+      --muted: #7a6556;
+      --accent: #c4542d;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(196, 84, 45, 0.13);
+      --radius: 14px;
+      --font-head: Georgia, "Times New Roman", serif;
+      --shadow: 0 8px 22px rgba(66, 44, 28, 0.08);
+      --hero-bg: linear-gradient(145deg, #fcf9f4, #efe6da);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.42; padding-bottom: 100px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Style Switcher Bar (top sticky) */
+    .switcher-wrap {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(12,13,16,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 12px;
+    }
+    .switcher-inner { max-width: 440px; margin: 0 auto; }
+    .sw-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; margin-bottom: 6px; text-align: center; }
+    .sw-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sw-btn {
+      border: 1px solid rgba(255,255,255,0.14); background: #1a1d24; color: #d1d5db;
+      border-radius: 10px; padding: 8px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .sw-btn.active { background: #ffffff; color: #0c0d10; border-color: #ffffff; }
+
+    .wrap { max-width: 440px; margin: 0 auto; padding: 14px; }
+
+    /* Simulated VK Mini App Header */
+    .vk-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding: 2px 2px;
+    }
+    .vk-brand { display: flex; align-items: center; gap: 10px; }
+    .vk-ava {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--accent); color: var(--accent-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px; letter-spacing: -0.03em;
+    }
+    .vk-name { font-weight: 800; font-size: 15px; }
+    .vk-sub { font-size: 11px; color: var(--muted); }
+    .vk-pill {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--hero-bg); border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 4px); padding: 18px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      color: var(--accent-fg); background: var(--accent);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: var(--font-head); font-size: 22px; font-weight: 800;
+      line-height: 1.2; margin-bottom: 6px; letter-spacing: -0.02em;
+    }
+    .hero p { font-size: 13px; color: var(--muted); }
+
+    /* Product Cards (Visual Showcase) */
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+    .sec-head h2 { font-family: var(--font-head); font-size: 15px; font-weight: 800; }
+    .sec-head span { font-size: 11px; color: var(--muted); }
+
+    .catalog { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+    .prod-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 12px; cursor: pointer; text-align: left;
+      color: var(--text); transition: all 0.14s ease; box-shadow: var(--shadow);
+    }
+    .prod-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .prod-art {
+      height: 74px; border-radius: 10px; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .art-1 { background: linear-gradient(135deg, #272c38, #14171f); color: #d9f94b; }
+    .art-2 { background: linear-gradient(135deg, #3b2820, #1f1410); color: #f7c59f; }
+    .art-3 { background: linear-gradient(135deg, #1d3557, #111d30); color: #a8dadc; }
+    .art-4 { background: linear-gradient(135deg, #2d3a2f, #18211a); color: #b7e4c7; }
+    .prod-title { font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+    .prod-price { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    /* Configurator Block */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .c-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 9px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
+
+    .upload {
+      display: block; border: 1.5px dashed var(--border); border-radius: 12px;
+      padding: 14px; text-align: center; cursor: pointer; background: var(--surface2);
+    }
+    .upload input { display: none; }
+    .up-t { font-size: 13px; font-weight: 700; }
+    .up-s { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Bottom Bar */
+    .bar {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+      width: 100%; max-width: 440px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 12px 14px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.12);
+    }
+    .p-lbl { font-size: 11px; color: var(--muted); }
+    .p-val { font-size: 19px; font-weight: 800; }
+    .cta {
+      flex: 1; border: none; border-radius: 12px; padding: 13px 16px;
+      background: var(--accent); color: var(--accent-fg);
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 400px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .modal h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .modal pre {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 11px; font-size: 12px; white-space: pre-wrap; margin: 10px 0 12px;
+      font-family: inherit;
+    }
+    .m-close {
+      width: 100%; border: none; border-radius: 11px; padding: 11px;
+      background: var(--accent); color: var(--accent-fg); font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="switcher-wrap">
+    <div class="switcher-inner">
+      <div class="sw-lbl">Выберите концепцию дизайна VK Mini App для TaKi_CRAFT</div>
+      <div class="sw-btns">
+        <button class="sw-btn active" data-set="street">1. Стритвир</button>
+        <button class="sw-btn" data-set="minimal">2. Минимализм</button>
+        <button class="sw-btn" data-set="craft">3. Крафт-ателье</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="vk-head">
+      <div class="vk-brand">
+        <div class="vk-ava">TK</div>
+        <div>
+          <div class="vk-name">TaKi_CRAFT</div>
+          <div class="vk-sub">Ковры и вышивка · VK Mini App</div>
+        </div>
+      </div>
+      <span class="vk-pill" id="styleBadge">Стритвир</span>
+    </div>
+
+    <div class="hero">
+      <span class="hero-tag">Ручная работа по вашему фото</span>
+      <h1>Ковры и вышивка, которых нет ни у кого</h1>
+      <p>Выберите изделие, параметры и прикрепите фото питомца или эскиз — заявка сразу улетит мастеру и в таблицу заказов.</p>
+    </div>
+
+    <div class="sec-head">
+      <h2>1. Выберите изделие</h2>
+      <span>4 направления</span>
+    </div>
+    <div class="catalog" id="catalog">
+      <button class="prod-card active" data-name="Тафтинговый ковёр" data-price="4500">
+        <div class="prod-art art-1">КОВЁР</div>
+        <div class="prod-title">Тафтинговый ковёр</div>
+        <div class="prod-price">от 4 500 ₽</div>
+      </button>
+      <button class="prod-card" data-name="Худи с вышивкой" data-price="3900">
+        <div class="prod-art art-2">ХУДИ</div>
+        <div class="prod-title">Худи с вышивкой</div>
+        <div class="prod-price">от 3 900 ₽</div>
+      </button>
+      <button class="prod-card" data-name="Портрет питомца" data-price="3500">
+        <div class="prod-art art-3">ПИТОМЕЦ</div>
+        <div class="prod-title">Портрет питомца</div>
+        <div class="prod-price">от 3 500 ₽</div>
+      </button>
+      <button class="prod-card" data-name="Шевроны / патчи" data-price="900">
+        <div class="prod-art art-4">ШЕВРОНЫ</div>
+        <div class="prod-title">Шевроны / патчи</div>
+        <div class="prod-price">от 900 ₽</div>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="c-lbl">2. Размер / формат</div>
+      <div class="chips" id="sizeChips">
+        <button class="chip active" data-val="Компактный (50 см / грудь)" data-add="0">Компактный</button>
+        <button class="chip" data-val="Средний (70 см / центр)" data-add="1200">Средний (+1 200 ₽)</button>
+        <button class="chip" data-val="Крупный (100 см / спина)" data-add="2800">Крупный (+2 800 ₽)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="c-lbl">3. Срок изготовления</div>
+      <div class="chips" id="speedChips">
+        <button class="chip active" data-val="Стандарт (7–10 дней)" data-add="0">Стандарт (7–10 дн.)</button>
+        <button class="chip" data-val="Срочно к дате" data-add="900">Срочно (+900 ₽)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="c-lbl">4. Фото питомца или эскиз</div>
+      <label class="upload">
+        <input type="file" id="photoIn" accept="image/*" />
+        <div class="up-t" id="upTitle">Прикрепить фото с телефона</div>
+        <div class="up-s">Мастер получит файл вместе с заявкой и сразу назовёт точную цену</div>
+      </label>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div>
+      <div class="p-lbl">Ориентир</div>
+      <div class="p-val" id="pVal">от 4 500 ₽</div>
+    </div>
+    <button class="cta" id="btnSend">Оформить заявку</button>
+  </div>
+
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <h3>Заявка ушла мастеру и в таблицу</h3>
+      <pre id="orderText"></pre>
+      <button class="m-close" id="btnClose">Закрыть превью</button>
+    </div>
+  </div>
+
+  <script>
+    const st = {
+      style: "street",
+      prod: "Тафтинговый ковёр",
+      base: 4500,
+      size: "Компактный (50 см / грудь)",
+      sizeAdd: 0,
+      speed: "Стандарт (7–10 дней)",
+      speedAdd: 0,
+      photo: ""
+    };
+    const styleNames = { street: "Стритвир", minimal: "Минимализм", craft: "Крафт-ателье" };
+    const $ = id => document.getElementById(id);
+
+    function upd() {
+      const s = st.base + st.sizeAdd + st.speedAdd;
+      $("pVal").textContent = "от " + s.toLocaleString("ru-RU") + " ₽";
+      return s;
+    }
+
+    document.querySelectorAll(".sw-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        const k = b.dataset.set;
+        st.style = k;
+        document.documentElement.setAttribute("data-style", k);
+        document.querySelectorAll(".sw-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        $("styleBadge").textContent = styleNames[k];
+      });
+    });
+
+    document.querySelectorAll(".prod-card").forEach(c => {
+      c.addEventListener("click", () => {
+        document.querySelectorAll(".prod-card").forEach(x => x.classList.remove("active"));
+        c.classList.add("active");
+        st.prod = c.dataset.name;
+        st.base = Number(c.dataset.price);
+        upd();
+      });
+    });
+
+    $("sizeChips").querySelectorAll(".chip").forEach(c => {
+      c.addEventListener("click", () => {
+        $("sizeChips").querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+        c.classList.add("active");
+        st.size = c.dataset.val;
+        st.sizeAdd = Number(c.dataset.add);
+        upd();
+      });
+    });
+
+    $("speedChips").querySelectorAll(".chip").forEach(c => {
+      c.addEventListener("click", () => {
+        $("speedChips").querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+        c.classList.add("active");
+        st.speed = c.dataset.val;
+        st.speedAdd = Number(c.dataset.add);
+        upd();
+      });
+    });
+
+    $("photoIn").addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) { st.photo = f.name; $("upTitle").textContent = "Прикреплено: " + f.name; }
+    });
+
+    $("btnSend").addEventListener("click", () => {
+      const sum = upd();
+      $("orderText").textContent =
+        "Новая заявка · TaKi_CRAFT (VK Mini App)\n" +
+        "Стиль макета: " + styleNames[st.style] + "\n" +
+        "Изделие: " + st.prod + "\n" +
+        "Формат: " + st.size + "\n" +
+        "Срок: " + st.speed + "\n" +
+        "Фото: " + (st.photo || "Не прикреплено") + "\n" +
+        "Ориентир: от " + sum.toLocaleString("ru-RU") + " ₽\n\n" +
+        "(Строка автоматически добавится в вашу Google Таблицу заказов)";
+      $("modal").classList.add("open");
+    });
+
+    $("btnClose").addEventListener("click", () => $("modal").classList.remove("open"));
+    $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").classList.remove("open"); });
+    upd();
+  </script>
+</body>
+</html>
