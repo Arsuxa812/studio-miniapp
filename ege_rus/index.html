@@ -24,10 +24,14 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">ЕГЭ 2027</span>
-        <span class="brand-title" id="brandSub">Практика</span>
+        <div class="level-switch" role="group" aria-label="Экзамен">
+          <button class="lvl-btn active" id="btnLevelEge">ЕГЭ</button>
+          <button class="lvl-btn" id="btnLevelOge">ОГЭ</button>
+        </div>
+        <span class="brand-title" id="brandSub">ЕГЭ 11 класс</span>
       </div>
       <div class="top-right">
+        <button class="prem-pill" id="btnPremOpen">Прем</button>
         <button class="theme-btn" id="btnTheme" title="Сменить тему">Ночь</button>
         <span class="pill pill-xp" id="pillXp">0 XP</span>
       </div>
@@ -56,6 +60,9 @@
         </div>
         <button class="duel-launch" id="btnDuel">
           <span><b>Блиц-дуэль</b><small>10 вопросов · 60 секунд</small></span><span aria-hidden="true">↗</span>
+        </button>
+        <button class="duel-launch variant-launch" id="btnFullVariant">
+          <span><b>Целый вариант</b><small id="variantSub">Пробник КИМ · таймер и перевод в 0–100</small></span><span aria-hidden="true">↗</span>
         </button>
       </section>
 
@@ -214,11 +221,43 @@
     </nav>
   </div>
 
+  <!-- FULL VARIANT / OGE MODAL -->
+  <div id="variantModal" class="v-modal hidden">
+    <div class="v-sheet">
+      <div class="v-head">
+        <button class="icon-btn" id="btnVariantClose">← Закрыть</button>
+        <span class="v-timer" id="variantTimer">30:00</span>
+      </div>
+      <div id="variantModalBody"></div>
+    </div>
+  </div>
+
+  <!-- PREM MODAL -->
+  <div id="premModal" class="v-modal hidden">
+    <div class="v-sheet v-prem-sheet">
+      <div class="v-head">
+        <span class="v-prem-tag">BOLSHOI ПРЕМ</span>
+        <button class="icon-btn" id="btnPremClose">Закрыть</button>
+      </div>
+      <h2 class="v-prem-h">Подготовка без лимитов — 199 ₽/мес</h2>
+      <ul class="v-prem-list">
+        <li>Безлимитные полные варианты ЕГЭ и ОГЭ с таймером</li>
+        <li>Подробный разбор каждой ошибки по правилам ФИПИ</li>
+        <li>Приоритетный доступ к новым базам и предметам</li>
+      </ul>
+      <div class="v-prem-actions">
+        <a class="btn btn-primary btn-full" style="text-align:center;text-decoration:none;display:block" href="https://t.me/ege2027bot174_bot?start=prem" target="_blank" rel="noopener">Подключить Прем · 199 ₽/мес</a>
+        <button class="btn btn-secondary btn-full" id="btnPremShare">Получить 7 дней бесплатно за 3 друзей</button>
+      </div>
+    </div>
+  </div>
+
   <script src="questions.js"></script>
   <script src="subjects_extra.js"></script>
   <script src="answers.js"></script>
   <script src="blitz.js"></script>
   <script src="duel.js"></script>
   <script src="app.js"></script>
+  <script src="v5_upgrade.js"></script>
 </body>
 </html>

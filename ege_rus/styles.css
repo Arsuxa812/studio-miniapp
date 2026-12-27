@@ -300,3 +300,71 @@ body {
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:365px){.brand-title{display:none}.nav-item{font-size:10px}.hero-actions button{padding:12px 5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* === v5.0 UPGRADE: Larger readable mobile typography + EGE/OGE switch + Full Variant + Prem === */
+body { font-size: 16px; line-height: 1.48; }
+.brand-title { font-size: 15px; }
+.subj-chip { font-size: 14.5px; padding: 9px 14px; }
+.hero-card h1 { font-size: 24px; }
+.hero-sub { font-size: 15px; line-height: 1.45; }
+.btn { font-size: 15.5px; padding: 13px 16px; }
+.topic-name { font-size: 15.5px; }
+.topic-desc, .topic-foot { font-size: 12.5px; }
+.q-text { font-size: 17px; line-height: 1.5; }
+.q-context { font-size: 16.5px; line-height: 1.52; }
+.opt-btn { font-size: 16px; padding: 14px 15px; line-height: 1.42; }
+.opt-num { min-width: 28px; height: 28px; font-size: 13.5px; }
+.rule-text { font-size: 15px; line-height: 1.52; }
+.rule-answer { font-size: 15px; }
+.mistake-q, .mistake-a { font-size: 15px; }
+.mistake-r { font-size: 13.5px; }
+
+.level-switch {
+  display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 2px; gap: 2px;
+}
+.lvl-btn {
+  background: transparent; color: var(--muted); border: none; border-radius: 8px;
+  padding: 5px 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.lvl-btn.active { background: var(--accent); color: var(--accent-text); }
+
+.prem-pill {
+  background: rgba(255, 208, 38, 0.16); color: #ffd026; border: 1px solid rgba(255, 208, 38, 0.45);
+  border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+[data-theme="light"] .prem-pill { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+
+.variant-launch { margin-top: 8px; }
+
+.v-modal {
+  position: fixed; inset: 0; z-index: 999; background: rgba(0, 0, 0, 0.72);
+  display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+}
+.v-sheet {
+  width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 16px;
+}
+.v-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.v-timer { font-size: 16px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.v-meta { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+.v-input {
+  width: 100%; background: var(--surface); color: var(--text); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 13px 14px; font-size: 16px; margin-bottom: 10px;
+}
+.v-done { text-align: center; padding: 8px 0; }
+.v-badge { display: inline-block; font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+.v-score { font-size: 28px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+.v-sub { font-size: 15px; color: var(--muted); margin-bottom: 14px; }
+.v-review { text-align: left; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.v-rev-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.v-rev-item.ok { border-color: var(--green); }
+.v-rev-item.bad { border-color: var(--red); }
+.v-rev-q { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.v-rev-e { font-size: 13.5px; color: var(--muted); }
+
+.v-prem-tag { font-size: 12px; font-weight: 800; color: #ffd026; letter-spacing: 0.06em; }
+.v-prem-h { font-size: 21px; font-weight: 800; margin-bottom: 12px; }
+.v-prem-list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; margin-bottom: 18px; }
+.v-prem-actions { display: flex; flex-direction: column; gap: 8px; }

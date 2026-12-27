@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0",
-  "updated_at": "2026-12-27",
-  "notes": "По 72 задания на шесть дополнительных предметов. Блиц-дуэль по семи предметам, карточка результата и офлайн-режим."
+  "version": "5.0.0",
+  "updated": "2026-12-27",
+  "notes": "Larger mobile fonts, EGE/OGE toggle, Full Variant mode with timer & score scale, Prem modal"
 }
