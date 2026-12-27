@@ -116,20 +116,25 @@
     }
 
     // 2. If EGE mode and Astra's ege_full_variants.json is loaded
-    if (fullVariantsData) {
-      const variants = Array.isArray(fullVariantsData) ? fullVariantsData : (fullVariantsData.variants || fullVariantsData[subj]);
-      if (Array.isArray(variants) && variants.length > 0) {
-        const chosen = variants.find(v => String(v.subject || "").toLowerCase().includes(subjName.slice(0, 4).toLowerCase())) || variants[0];
-        const qs = chosen.questions || chosen.tasks || [];
+    if (fullVariantsData && fullVariantsData.subjects && fullVariantsData.subjects[subj]) {
+      const sObj = fullVariantsData.subjects[subj];
+      const variants = sObj.variants || [];
+      if (variants.length > 0) {
+        const chosen = variants[Math.floor(Math.random() * variants.length)];
+        const qs = chosen.tasks || chosen.questions || [];
         if (qs.length > 0) {
-          return qs.map((q, i) => ({
-            num: q.task_number || (i + 1),
-            topic: q.topic || `Задание №${i + 1}`,
-            question: q.question,
-            options: Array.isArray(q.options) ? q.options : [],
-            correct: q.correct_answer,
-            explanation: q.explanation || ""
-          }));
+          return {
+            timerMin: sObj.timer_minutes || 30,
+            scale: Array.isArray(sObj.primary_to_test) ? sObj.primary_to_test : null,
+            qs: qs.map((q, i) => ({
+              num: q.task_number || (i + 1),
+              topic: q.topic || `Задание №${i + 1}`,
+              question: q.question || q.q || "",
+              options: Array.isArray(q.options) ? q.options : [],
+              correct: q.correct_answer,
+              explanation: q.explanation || q.rule || ""
+            }))
+          };
         }
       }
     }
@@ -234,8 +239,10 @@
   function startFullVariant() {
     const modal = document.getElementById("variantModal");
     if (!modal) return;
-    const qs = buildVariantQuestions();
-    vState = { qs, idx: 0, correct: 0, log: [], secLeft: currentLevel === "oge" ? 20 * 60 : 30 * 60 };
+    const built = buildVariantQuestions();
+    const qs = Array.isArray(built) ? built : built.qs;
+    const timerMin = Array.isArray(built) ? (currentLevel === "oge" ? 20 : 30) : (built.timerMin || 30);
+    vState = { qs, idx: 0, correct: 0, log: [], secLeft: timerMin * 60 };
     modal.classList.remove("hidden");
     clearInterval(vTimer);
     vTimer = setInterval(() => {
