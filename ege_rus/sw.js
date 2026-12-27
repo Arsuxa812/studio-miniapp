@@ -1,6 +1,6 @@
-const VERSION="4.0.0";
+const VERSION="5.0.2";
 const CACHE="ege2027-v"+VERSION;
-const ASSETS=["./index.html","./styles.css","./questions.js","./subjects_extra.js","./answers.js","./duel.js","./blitz.js","./app.js","./manifest.json","./privacy.html","./terms.html","./icon-192.png","./icon-512.png"];
+const ASSETS=["./index.html","./styles.css","./questions.js","./subjects_extra.js","./answers.js","./duel.js","./blitz.js","./app.js","./v5_upgrade.js","./oge_bank.json","./ege_full_variants.json","./manifest.json","./privacy.html","./terms.html","./icon-192.png","./icon-512.png"];
 const urls = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
