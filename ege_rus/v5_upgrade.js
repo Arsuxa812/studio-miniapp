@@ -1,5 +1,13 @@
 (() => {
   const EXAM_KEY = "bolshoi_exam_level_v5";
+  const ENDLESS_REC_KEY = "bolshoi_endless_best_v5";
+  const LIMITS_CONFIG = {
+    short_task_daily: 20,   // короткие задания (ударения/тест)
+    hard_task_daily: 10,    // сложные задания с разбором
+    full_variant_weekly: 1, // полные варианты (бесплатно)
+    duel_daily: Infinity    // блиц-дуэли всегда безлимит
+  };
+  window.BOLSHOI_LIMITS = LIMITS_CONFIG;
   let currentLevel = (() => {
     try { return localStorage.getItem(EXAM_KEY) === "oge" ? "oge" : "ege"; } catch (_) { return "ege"; }
   })();
@@ -262,10 +270,85 @@
     renderVariantStep();
   }
 
+  function startEndlessMode() {
+    const modal = document.getElementById("variantModal");
+    const body = document.getElementById("variantModalBody");
+    const timerEl = document.getElementById("variantTimer");
+    if (!modal || !body) return;
+    clearInterval(vTimer);
+    modal.classList.remove("hidden");
+
+    const built = buildVariantQuestions();
+    const pool = (Array.isArray(built) ? built : built.qs).slice();
+    if (!pool.length) return;
+
+    let streak = 0;
+    let best = Number((() => { try { return localStorage.getItem(ENDLESS_REC_KEY) || 0; } catch (_) { return 0; } })());
+    let solved = 0;
+
+    function nextEndless() {
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      if (timerEl) timerEl.textContent = `Серия: ${streak} · Рекорд: ${best}`;
+      const hasOpts = Array.isArray(q.options) && q.options.length > 0;
+      const optsHtml = hasOpts
+        ? q.options.map((opt, idx) => `<button class="opt-btn v-opt" data-idx="${idx}"><span class="opt-num">${idx + 1}</span><span>${opt}</span></button>`).join("")
+        : `<input id="vInputAns" class="v-input" placeholder="Введите ответ..." /><button class="btn btn-primary btn-full" id="vSubmitInput">Ответить</button>`;
+
+      body.innerHTML = `
+        <div class="v-meta"><span>∞ Бесконечный · ${q.topic}</span><span>Решено: ${solved}</span></div>
+        <div class="question-card"><div class="q-text">${q.question}</div></div>
+        <div class="options-list">${optsHtml}</div>
+        <div id="endlessFeedback"></div>
+      `;
+
+      function checkEndless(val) {
+        let ok = false;
+        if (typeof q.correct === "number") ok = Number(val) === q.correct;
+        else if (Array.isArray(q.correct)) ok = q.correct.includes(Number(val)) || q.correct.map(String).includes(String(val).trim().toLowerCase());
+        else {
+          const sVal = String(val).trim().toLowerCase();
+          const sCor = String(q.correct).trim().toLowerCase();
+          ok = sVal === sCor || (hasOpts && String(q.options[Number(val)] || "").trim().toLowerCase() === sCor);
+        }
+        solved += 1;
+        if (ok) {
+          streak += 1;
+          if (streak > best) {
+            best = streak;
+            try { localStorage.setItem(ENDLESS_REC_KEY, String(best)); } catch (_) {}
+          }
+        } else {
+          streak = 0;
+        }
+        if (timerEl) timerEl.textContent = `Серия: ${streak} · Рекорд: ${best}`;
+        const fb = document.getElementById("endlessFeedback");
+        if (fb) {
+          fb.innerHTML = `
+            <div class="v-rev-item ${ok ? "ok" : "bad"}" style="margin-bottom:10px">
+              <div class="v-rev-q">${ok ? "Верно! +1 к серии" : "Серия сброшена"}</div>
+              <div class="v-rev-e">${q.explanation || ("Правильный ответ: " + q.correct)}</div>
+            </div>
+            <button class="btn btn-primary btn-full" id="btnNextEndless">Следующее задание →</button>
+          `;
+          document.getElementById("btnNextEndless").onclick = nextEndless;
+        }
+      }
+
+      body.querySelectorAll(".v-opt").forEach(btn => {
+        btn.onclick = () => checkEndless(Number(btn.dataset.idx));
+      });
+      const subBtn = document.getElementById("vSubmitInput");
+      if (subBtn) subBtn.onclick = () => checkEndless(document.getElementById("vInputAns").value);
+    }
+
+    nextEndless();
+  }
+
   function init() {
     const btnEge = document.getElementById("btnLevelEge");
     const btnOge = document.getElementById("btnLevelOge");
     const btnFull = document.getElementById("btnFullVariant");
+    const btnEndless = document.getElementById("btnEndlessMode");
     const btnPrem = document.getElementById("btnPremOpen");
     const premModal = document.getElementById("premModal");
     const premClose = document.getElementById("btnPremClose");
@@ -276,6 +359,7 @@
     if (btnEge) btnEge.onclick = () => { currentLevel = "ege"; try { localStorage.setItem(EXAM_KEY, "ege"); } catch (_) {} updateLevelUI(); };
     if (btnOge) btnOge.onclick = () => { currentLevel = "oge"; try { localStorage.setItem(EXAM_KEY, "oge"); } catch (_) {} updateLevelUI(); };
     if (btnFull) btnFull.onclick = startFullVariant;
+    if (btnEndless) btnEndless.onclick = startEndlessMode;
     if (varClose && varModal) varClose.onclick = () => { clearInterval(vTimer); varModal.classList.add("hidden"); };
     if (btnPrem && premModal) btnPrem.onclick = () => premModal.classList.remove("hidden");
     if (premClose && premModal) premClose.onclick = () => premModal.classList.add("hidden");
