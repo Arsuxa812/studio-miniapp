@@ -172,6 +172,33 @@
     }));
   }
 
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/&lt;\.\.\.&gt;/g, '<span class="q-gap">[ ... ]</span>');
+  }
+
+  function formatQuestionHtml(raw) {
+    const txt = String(raw || "").trim();
+    if (!txt) return "";
+    // 1. If already has paragraph break, split last paragraph as prompt
+    if (txt.includes("\n")) {
+      const parts = txt.split(/\n+/).map(x => x.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const prompt = parts.pop();
+        return `<div class="q-passage">${escHtml(parts.join("\n\n"))}</div><div class="q-task-label">Задание</div><div class="q-task-prompt">${escHtml(prompt)}</div>`;
+      }
+    }
+    // 2. Auto-detect task instruction sentence at the end of a long passage
+    const m = txt.match(/^([\s\S]{45,}?[.!?])\s+((?:Подберите|Укажите|Найдите|Выпишите|Определите|Замените|Выберите|Установите|В\s+каком|Какое|Какой|Какие|Сколько|Решите|Назовите|Запишите|Расставьте|Исправьте)[\s\S]+)$/);
+    if (m) {
+      return `<div class="q-passage">${escHtml(m[1].trim())}</div><div class="q-task-label">Задание</div><div class="q-task-prompt">${escHtml(m[2].trim())}</div>`;
+    }
+    return `<div class="q-text">${escHtml(txt)}</div>`;
+  }
+
   function renderVariantStep() {
     const body = document.getElementById("variantModalBody");
     const timerEl = document.getElementById("variantTimer");
@@ -209,7 +236,7 @@
     body.innerHTML = `
       <div class="v-meta"><span>${q.topic}</span><span>${vState.idx + 1} / ${vState.qs.length}</span></div>
       <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-      <div class="question-card"><div class="q-text">${q.question}</div></div>
+      <div class="question-card">${formatQuestionHtml(q.question)}</div>
       <div class="options-list">${optsHtml}</div>
     `;
 
@@ -234,8 +261,10 @@
       btn.onclick = () => submitAnswer(Number(btn.dataset.idx));
     });
     const subBtn = document.getElementById("vSubmitInput");
-    if (subBtn) {
-      subBtn.onclick = () => submitAnswer(document.getElementById("vInputAns").value);
+    const inpEl = document.getElementById("vInputAns");
+    if (subBtn && inpEl) {
+      subBtn.onclick = () => submitAnswer(inpEl.value);
+      inpEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAnswer(inpEl.value); } });
     }
     if (timerEl) {
       const m = Math.floor(vState.secLeft / 60);
@@ -296,7 +325,7 @@
 
       body.innerHTML = `
         <div class="v-meta"><span>∞ Бесконечный · ${q.topic}</span><span>Решено: ${solved}</span></div>
-        <div class="question-card"><div class="q-text">${q.question}</div></div>
+        <div class="question-card">${formatQuestionHtml(q.question)}</div>
         <div class="options-list">${optsHtml}</div>
         <div id="endlessFeedback"></div>
       `;
@@ -338,7 +367,11 @@
         btn.onclick = () => checkEndless(Number(btn.dataset.idx));
       });
       const subBtn = document.getElementById("vSubmitInput");
-      if (subBtn) subBtn.onclick = () => checkEndless(document.getElementById("vInputAns").value);
+      const inpEl = document.getElementById("vInputAns");
+      if (subBtn && inpEl) {
+        subBtn.onclick = () => checkEndless(inpEl.value);
+        inpEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); checkEndless(inpEl.value); } });
+      }
     }
 
     nextEndless();

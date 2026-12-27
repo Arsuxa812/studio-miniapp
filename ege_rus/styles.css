@@ -368,3 +368,40 @@ body { font-size: 16px; line-height: 1.48; }
 .v-prem-h { font-size: 21px; font-weight: 800; margin-bottom: 12px; }
 .v-prem-list { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; margin-bottom: 18px; }
 .v-prem-actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* Passage vs Task separation (fix for long text tasks) */
+.q-passage {
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 13px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.56;
+  color: var(--text);
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+.q-gap {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px dashed var(--accent-border);
+  border-radius: 6px;
+  padding: 0 6px;
+  font-weight: 800;
+}
+.q-task-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.q-task-prompt {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.46;
+  color: var(--text);
+}
