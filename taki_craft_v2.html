@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>TaKi_CRAFT — Интерактивный конструктор (черновик v0.2)</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --card: #15171d;
+      --card2: #1c1f27;
+      --line: #282c37;
+      --text: #f4f4f6;
+      --muted: #9aa0ae;
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --yellow-soft: rgba(250, 204, 21, 0.14);
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 110px;
+    }
+    .app { max-width: 480px; margin: 0 auto; padding: 12px 14px 24px; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 2px 12px; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 17px; letter-spacing: 0.02em; }
+    .brand-dot {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--yellow); color: #0c0d10;
+      display: grid; place-items: center; font-weight: 900; font-size: 14px;
+    }
+    .draft-pill {
+      font-size: 11px; font-weight: 700; color: var(--yellow); background: var(--yellow-soft);
+      border: 1px solid rgba(250,204,21,0.35); padding: 4px 9px; border-radius: 999px;
+    }
+
+    /* Carousel */
+    .carousel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .carousel-head span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .carousel {
+      display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding-bottom: 6px; scrollbar-width: none;
+    }
+    .carousel::-webkit-scrollbar { display: none; }
+    .slide {
+      flex: 0 0 116px; height: 116px; border-radius: 14px; overflow: hidden;
+      border: 1.5px solid var(--line); position: relative; scroll-snap-align: start;
+      background: var(--card2);
+    }
+    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slide-cap {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.82));
+      font-size: 10.5px; font-weight: 700; color: #fff;
+    }
+
+    /* Main Mode Switch */
+    .mode-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 5px; margin: 12px 0 16px;
+    }
+    .mode-btn {
+      border: none; border-radius: 10px; padding: 11px 10px; font-size: 14px; font-weight: 800;
+      background: transparent; color: var(--muted); cursor: pointer; transition: 0.15s;
+    }
+    .mode-btn.active { background: var(--yellow); color: #0c0d10; }
+
+    /* Cards & Sections */
+    .sec {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .sec-title {
+      font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--yellow); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .sec-title small { color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+
+    /* Interactive Garment Preview */
+    .preview-box {
+      background: radial-gradient(circle at 50% 35%, #222632 0%, #12141a 80%);
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center;
+      position: relative;
+    }
+    .side-switch {
+      display: inline-flex; background: #0c0d10; border: 1px solid var(--line);
+      border-radius: 999px; padding: 3px; margin-bottom: 8px; gap: 4px;
+    }
+    .side-btn {
+      border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .side-btn.active { background: var(--yellow); color: #0c0d10; }
+    .svg-stage { width: 100%; max-width: 260px; margin: 0 auto; display: block; }
+    .preview-meta {
+      margin-top: 8px; font-size: 12px; color: var(--muted); display: flex;
+      justify-content: center; gap: 8px; flex-wrap: wrap;
+    }
+    .preview-meta b { color: var(--text); }
+    .draft-note {
+      margin-top: 6px; font-size: 11px; color: #fbbf24; background: rgba(251,191,36,0.08);
+      border-radius: 8px; padding: 5px 8px; display: none;
+    }
+    .draft-note.show { display: block; }
+
+    /* Option Pills */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .pill {
+      border: 1.5px solid var(--line); background: var(--card2); color: var(--text);
+      border-radius: 12px; padding: 10px 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-align: left; transition: 0.14s; display: flex; flex-direction: column; gap: 2px;
+    }
+    .pill small { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .pill.active { border-color: var(--yellow); background: var(--yellow-soft); color: #fff; }
+    .pill.active small { color: var(--yellow); }
+    .pill-center { text-align: center; align-items: center; }
+
+    /* Category Examples Popup Strip */
+    .cat-examples {
+      margin-top: 10px; background: #101217; border: 1px dashed rgba(250,204,21,0.45);
+      border-radius: 12px; padding: 10px;
+    }
+    .cat-examples-head { font-size: 12px; font-weight: 700; color: var(--yellow); margin-bottom: 8px; }
+    .cat-thumbs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .cat-thumb {
+      flex: 0 0 84px; height: 84px; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--line); background: var(--card2); position: relative;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 10.5px; color: var(--muted); padding: 6px;
+    }
+    .cat-thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+
+    /* Colors */
+    .colors-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .color-btn {
+      border: 1.5px solid var(--line); background: var(--card2); color: var(--text);
+      border-radius: 11px; padding: 8px 6px; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
+    }
+    .color-btn.active { border-color: var(--yellow); background: var(--yellow-soft); }
+    .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); }
+
+    /* Zones (Multi-select) */
+    .zone-list { display: flex; flex-direction: column; gap: 8px; }
+    .zone-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1.5px solid var(--line); background: var(--card2); border-radius: 12px;
+      padding: 11px 12px; cursor: pointer;
+    }
+    .zone-item.active { border-color: var(--yellow); background: var(--yellow-soft); }
+    .zone-left { display: flex; align-items: center; gap: 10px; }
+    .chk {
+      width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--muted);
+      display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #0c0d10; flex-shrink: 0;
+    }
+    .zone-item.active .chk { background: var(--yellow); border-color: var(--yellow); }
+    .zone-price { font-size: 13px; font-weight: 800; color: var(--yellow); white-space: nowrap; }
+
+    /* Upload & Inputs */
+    .upload-label {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1.5px dashed var(--yellow); background: var(--yellow-soft); color: var(--yellow);
+      border-radius: 12px; padding: 13px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .upload-preview {
+      margin-top: 10px; display: none; align-items: center; gap: 10px;
+      background: var(--card2); padding: 8px; border-radius: 10px; border: 1px solid var(--line);
+    }
+    .upload-preview.show { display: flex; }
+    .upload-preview img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+    textarea, input[type="text"], input[type="date"] {
+      width: 100%; background: var(--card2); border: 1.5px solid var(--line); color: var(--text);
+      border-radius: 12px; padding: 11px 12px; font-size: 14px; font-family: inherit; margin-top: 8px;
+    }
+    textarea:focus, input:focus { outline: none; border-color: var(--yellow); }
+
+    /* Summary */
+    .summary-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+    .summary-list li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+    .summary-list li span:first-child { color: var(--muted); }
+    .summary-total {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-top: 10px; padding-top: 8px; font-size: 18px; font-weight: 900;
+    }
+    .summary-total strong { color: var(--yellow); font-size: 22px; }
+
+    /* Buttons */
+    .vk-help {
+      display: block; text-align: center; text-decoration: none; color: var(--text);
+      background: var(--card2); border: 1.5px solid var(--line); border-radius: 12px;
+      padding: 12px; font-size: 13px; font-weight: 700; margin-top: 10px;
+    }
+    .vk-help span { color: var(--yellow); display: block; margin-top: 2px; }
+
+    /* Sticky Bottom Bar */
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; background: rgba(12,13,16,0.95);
+      border-top: 1px solid var(--line); backdrop-filter: blur(10px); padding: 10px 14px; z-index: 30;
+    }
+    .sticky-in { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .sticky-sum small { display: block; font-size: 11px; color: var(--muted); }
+    .sticky-sum b { font-size: 19px; color: var(--yellow); white-space: nowrap; }
+    .cta-btn {
+      flex: 1; border: none; border-radius: 12px; background: var(--yellow); color: #0c0d10;
+      font-size: 15px; font-weight: 900; padding: 14px 16px; cursor: pointer;
+    }
+    .cta-btn:active { transform: scale(0.99); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1.5px solid var(--yellow); border-radius: 18px;
+      max-width: 420px; width: 100%; padding: 20px;
+    }
+    .modal h3 { color: var(--yellow); margin-bottom: 8px; font-size: 18px; }
+    .modal pre {
+      background: #0c0d10; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+      font-size: 12.5px; color: #e5e7eb; white-space: pre-wrap; font-family: inherit; margin: 10px 0 14px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot">TC</span> TaKi_CRAFT</div>
+    <span class="draft-pill">Черновик v0.2 · на согласование</span>
+  </div>
+
+  <!-- 1. Верхняя карусель (меняется от нажатия Ковёр / Вышивка) -->
+  <div class="carousel-head">
+    <span id="carouselLabel">Примеры вышивки на одежде (5 фото)</span>
+    <span>Листай →</span>
+  </div>
+  <div class="carousel" id="topCarousel"></div>
+
+  <!-- 2. Главные вкладки -->
+  <div class="mode-tabs">
+    <button class="mode-btn active" id="tabEmb" type="button">Вышивка на одежде</button>
+    <button class="mode-btn" id="tabRug" type="button">Ковры</button>
+  </div>
+
+  <!-- ================= БЛОК ВЫШИВКИ ================= -->
+  <div id="embroideryFlow">
+    <!-- Живая визуальная примерка на силуэте -->
+    <div class="sec">
+      <div class="sec-title">
+        <span>Живая примерка на изделии</span>
+        <small>масштаб 10 / 15 / 25 см</small>
+      </div>
+      <div class="preview-box">
+        <div class="side-switch">
+          <button class="side-btn active" id="sideFront" type="button">Спереди</button>
+          <button class="side-btn" id="sideBack" type="button">Со спины</button>
+        </div>
+
+        <svg class="svg-stage" id="garmentSvg" viewBox="0 0 260 270" xmlns="http://www.w3.org/2000/svg">
+          <!-- Силуэт изделия -->
+          <path id="garmentPath" d="M72 34 L98 24 Q130 42 162 24 L188 34 L240 82 L212 114 L188 92 L188 244 L72 244 L72 92 L48 114 L20 82 Z"
+                fill="#1b1c20" stroke="#4b5563" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Капюшон / воротник -->
+          <path id="collarPath" d="M98 24 Q130 48 162 24" fill="none" stroke="#6b7280" stroke-width="2.5" />
+
+          <!-- Зона 1: На груди слева (до 10 см) -->
+          <g id="zoneChest" style="display:none">
+            <rect x="142" y="76" width="32" height="32" rx="5" fill="rgba(250,204,21,0.22)" stroke="#facc15" stroke-width="2" stroke-dasharray="4 2" />
+            <image id="imgChest" x="144" y="78" width="28" height="28" preserveAspectRatio="xMidYMid slice" style="display:none" />
+            <text id="lblChest" x="158" y="95" text-anchor="middle" fill="#facc15" font-size="9" font-weight="800">10 см</text>
+          </g>
+
+          <!-- Зона 2: По центру (до 15 см) -->
+          <g id="zoneCenter" style="display:none">
+            <rect x="97" y="84" width="66" height="62" rx="7" fill="rgba(250,204,21,0.22)" stroke="#facc15" stroke-width="2" stroke-dasharray="5 3" />
+            <image id="imgCenter" x="100" y="87" width="60" height="56" preserveAspectRatio="xMidYMid slice" style="display:none" />
+            <text id="lblCenter" x="130" y="112" text-anchor="middle" fill="#facc15" font-size="11" font-weight="800">Авто</text>
+            <text x="130" y="128" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="700">до 15 см</text>
+          </g>
+
+          <!-- Зона 3: На спине (до 25 см) -->
+          <g id="zoneBack" style="display:none">
+            <rect x="82" y="68" width="96" height="104" rx="9" fill="rgba(250,204,21,0.22)" stroke="#facc15" stroke-width="2.2" stroke-dasharray="6 3" />
+            <image id="imgBack" x="86" y="72" width="88" height="96" preserveAspectRatio="xMidYMid slice" style="display:none" />
+            <text id="lblBack" x="130" y="116" text-anchor="middle" fill="#facc15" font-size="13" font-weight="800">На спине</text>
+            <text x="130" y="134" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="700">до 25 см (как лист А4)</text>
+          </g>
+        </svg>
+
+        <div class="preview-meta">
+          <span>Изделие: <b id="metaItem">Футболка оверсайз</b></span> ·
+          <span>Цвет: <b id="metaColor">Чёрный</b></span> ·
+          <span>Размер: <b id="metaSize">L</b></span>
+        </div>
+        <div class="draft-note" id="apronNote">Примечание черновика: силуэт фартука и карман доработаем аккуратнее в финальной версии</div>
+      </div>
+    </div>
+
+    <!-- Изделия (4 кнопки) -->
+    <div class="sec">
+      <div class="sec-title"><span>1. Изделие</span><small>черновые цены</small></div>
+      <div class="grid-2" id="garmentButtons"></div>
+    </div>
+
+    <!-- Тип вышивки (5 кнопок + всплывающие примеры) -->
+    <div class="sec">
+      <div class="sec-title"><span>2. Тип вышивки</span><small>примеры открываются сразу</small></div>
+      <div class="grid-2" id="typeButtons"></div>
+      <div class="cat-examples" id="catExamplesBox">
+        <div class="cat-examples-head" id="catExamplesTitle">Примеры категории «Авто»</div>
+        <div class="cat-thumbs" id="catThumbs"></div>
+      </div>
+    </div>
+
+    <!-- Размер одежды (M - 2XL) -->
+    <div class="sec">
+      <div class="sec-title"><span>3. Размер одежды</span><small>от M до 2XL</small></div>
+      <div class="grid-4" id="sizeButtons"></div>
+    </div>
+
+    <!-- Цвет основы (8 цветов) -->
+    <div class="sec">
+      <div class="sec-title"><span>4. Цвет основы</span><small>меняет цвет силуэта выше</small></div>
+      <div class="colors-grid" id="colorButtons"></div>
+    </div>
+
+    <!-- Зона вышивки (мультивыбор!) -->
+    <div class="sec">
+      <div class="sec-title"><span>5. Зона вышивки</span><small>можно выбрать несколько</small></div>
+      <div class="zone-list" id="zoneList"></div>
+    </div>
+  </div>
+
+  <!-- ================= БЛОК КОВРОВ (черновик) ================= -->
+  <div id="rugFlow" class="hidden">
+    <div class="sec">
+      <div class="sec-title"><span>Ковры на заказ</span><small>черновик · ждём список опций</small></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        Здесь подставим точные размеры ковров, тип ворса и прайс, как только распишешь вкладку по коврам. Пока поставил базовый выбор размера:
+      </p>
+      <div class="grid-2" id="rugSizeButtons"></div>
+    </div>
+  </div>
+
+  <!-- ================= ОБЩИЙ НИЗ (ЛИСТ 2 ТЕТРАДИ) ================= -->
+  <div class="sec">
+    <div class="sec-title"><span>6. Свой дизайн и детали</span><small>сразу примерится на кофте</small></div>
+    <label class="upload-label">
+      + Фото — загрузить пример дизайна с телефона
+      <input type="file" id="photoInput" accept="image/*" style="display:none" />
+    </label>
+    <div class="upload-preview" id="uploadPreview">
+      <img id="uploadThumb" alt="Эскиз" />
+      <div style="font-size:12.5px;flex:1"><b id="uploadName">photo.jpg</b><div style="color:var(--green);font-size:11px">Примерено на силуэте выше</div></div>
+      <button type="button" id="clearPhoto" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer">×</button>
+    </div>
+
+    <div style="margin-top:12px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="giftCheck" style="width:18px;height:18px;accent-color:#facc15" />
+        В подарок / нужно к конкретной дате (+350 ₽ упаковка)
+      </label>
+      <input type="date" id="giftDate" class="hidden" />
+    </div>
+
+    <textarea id="commentInput" rows="3" placeholder="+ Комментарий (например: хочу фамилию на спине, а логотип авто на груди)"></textarea>
+  </div>
+
+  <!-- Итоговая информация о заказе -->
+  <div class="sec">
+    <div class="sec-title"><span>Итоговая информация о заказе</span><small>пересчёт в реальном времени</small></div>
+    <ul class="summary-list" id="summaryList"></ul>
+    <div class="summary-total">
+      <span>Итого (ориентир):</span>
+      <strong id="totalPrice">0 ₽</strong>
+    </div>
+    <a class="vk-help" href="https://vk.com/im" target="_blank" rel="noopener">
+      Остались вопросы или нужен корпоративный заказ для предприятия?
+      <span>Написать в сообщество TaKi_CRAFT в ВК →</span>
+    </a>
+  </div>
+</div>
+
+<!-- Нижняя фиксированная панель -->
+<div class="sticky-bar">
+  <div class="sticky-in">
+    <div class="sticky-sum">
+      <small>Итого (черновой)</small>
+      <b id="stickyPrice">0 ₽</b>
+    </div>
+    <button class="cta-btn" id="submitBtn" type="button">Отправить заявку</button>
+  </div>
+</div>
+
+<!-- Модалка демо-заявки -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3>Заявка сформирована (демо)</h3>
+    <p style="font-size:12.5px;color:var(--muted)">В боевой версии эта карточка сразу улетит тебе в ВК/Телеграм + строкой в Google Таблицу, а клиенту покажутся реквизиты оплаты.</p>
+    <pre id="modalText"></pre>
+    <button class="cta-btn" id="closeModal" type="button" style="width:100%">Понятно, закрыть</button>
+  </div>
+</div>
+
+<script>
+const GARMENTS = [
+  { id: "tee", name: "Футболка оверсайз", price: 2400, path: "M72 34 L98 24 Q130 42 162 24 L188 34 L240 82 L212 114 L188 92 L188 244 L72 244 L72 92 L48 114 L20 82 Z", collar: "M98 24 Q130 48 162 24" },
+  { id: "sweat", name: "Свитшот", price: 3600, path: "M74 34 L98 24 Q130 40 162 24 L186 34 L234 94 L224 218 L196 218 L188 114 L188 244 L72 244 L72 114 L64 218 L36 218 L26 94 Z", collar: "M96 25 Q130 44 164 25" },
+  { id: "hoodie", name: "Худи плотный (с начёсом)", price: 4500, path: "M74 38 L92 14 Q130 4 168 14 L186 38 L234 96 L224 220 L196 220 L188 116 L188 244 L72 244 L72 116 L64 220 L36 220 L26 96 Z", collar: "M96 36 Q130 62 164 36" },
+  { id: "apron", name: "Фартук", price: 2200, path: "M92 22 L168 22 L172 96 L204 114 L196 244 L64 244 L56 114 L88 96 Z", collar: "M98 22 Q130 6 162 22" }
+];
+
+const EMB_TYPES = [
+  { id: "auto", name: "Авто", note: "Контур или цветная вышивка авто по фото", thumbs: ["./assets/taki/wall_1.jpg", "Сюда ещё 2 фото авто"] },
+  { id: "pet", name: "Дом. питомец", note: "Портрет собаки/кота с проработкой шерсти", thumbs: ["./assets/taki/wall_2.jpg", "Сюда фото питомцев"] },
+  { id: "portrait", name: "Портретная вышивка", note: "Контурный портрет пары или семьи по фото", thumbs: ["Сюда подставим ваши фото портретов", "Пример 2"] },
+  { id: "phrase", name: "Фраза", note: "Надпись, дата, фамилия или инициалы", thumbs: ["./assets/taki/wall_3.jpg", "Примеры шрифтов"] },
+  { id: "crest", name: "Фамильный герб", note: "Индивидуальный герб или монограмма", thumbs: ["Сюда фото гербов", "Монограмма"] }
+];
+
+const SIZES = ["M", "L", "XL", "2XL"];
+
+const COLORS = [
+  { name: "Чёрный", hex: "#1b1c20", stroke: "#4b5563" },
+  { name: "Белый", hex: "#f3f4f6", stroke: "#9ca3af" },
+  { name: "Графит", hex: "#3f434d", stroke: "#6b7280" },
+  { name: "Бежевый", hex: "#d6c5ae", stroke: "#a8957c" },
+  { name: "Синий", hex: "#1e3a8a", stroke: "#3b82f6" },
+  { name: "Голубой", hex: "#7dd3fc", stroke: "#38bdf8" },
+  { name: "Розовый", hex: "#f472b6", stroke: "#ec4899" },
+  { name: "Коричневый", hex: "#5c3a21", stroke: "#8c5b38" }
+];
+
+const ZONES = [
+  { id: "chest", name: "На груди (до 10 см)", sub: "Как банковская карта", price: 700, side: "front" },
+  { id: "center", name: "По центру (до 15 см)", sub: "Как половина листа А4", price: 1100, side: "front" },
+  { id: "back", name: "На спине (до 25 см)", sub: "Крупная · как лист А4", price: 1700, side: "back" }
+];
+
+const RUG_SIZES = [
+  { id: "r60", name: "Ковёр 60 × 60 см", sub: "Прикроватный / в комнату", price: 4900 },
+  { id: "r80", name: "Ковёр 80 × 80 см", sub: "Средний акцентный", price: 6900 },
+  { id: "r100", name: "Ковёр 100 × 100 см", sub: "Большой напольный", price: 8900 },
+  { id: "rcustom", name: "Свой размер", sub: "Рассчитаем по эскизу", price: 5500 }
+];
+
+const CAROUSEL_DATA = {
+  emb: [
+    { img: "./assets/taki/wall_1.jpg", cap: "Вышивка · Авто" },
+    { img: "./assets/taki/wall_2.jpg", cap: "Вышивка · Детали" },
+    { img: "./assets/taki/wall_3.jpg", cap: "Вышивка · Одежда" },
+    { img: "./assets/taki/wall_4.jpg", cap: "Пример 4" },
+    { img: "./assets/taki/wall_5.jpg", cap: "Пример 5" }
+  ],
+  rug: [
+    { img: "./assets/taki/wall_4.jpg", cap: "Ковёр · Тафтинг 1" },
+    { img: "./assets/taki/wall_5.jpg", cap: "Ковёр · Тафтинг 2" },
+    { img: "./assets/taki/wall_1.jpg", cap: "Ковёр · Пример 3" },
+    { img: "./assets/taki/wall_2.jpg", cap: "Ковёр · Пример 4" },
+    { img: "./assets/taki/wall_3.jpg", cap: "Ковёр · Пример 5" }
+  ]
+};
+
+const state = {
+  mode: "emb",
+  side: "front",
+  garment: "tee",
+  embType: "auto",
+  size: "L",
+  color: COLORS[0],
+  zones: new Set(["center"]),
+  rugSize: "r60",
+  uploadedImg: "",
+  gift: false,
+  giftDate: ""
+};
+
+function renderCarousel() {
+  const list = CAROUSEL_DATA[state.mode];
+  document.getElementById("carouselLabel").textContent =
+    state.mode === "emb" ? "Примеры вышивки на одежде (5 фото)" : "Примеры ковров TaKi_CRAFT (5 фото)";
+  document.getElementById("topCarousel").innerHTML = list.map(item =>
+    `<div class="slide"><img src="${item.img}" alt="${item.cap}" /><div class="slide-cap">${item.cap}</div></div>`
+  ).join("");
+}
+
+function renderGarmentButtons() {
+  document.getElementById("garmentButtons").innerHTML = GARMENTS.map(g =>
+    `<button type="button" class="pill ${state.garment===g.id?'active':''}" onclick="selectGarment('${g.id}')">
+      <span>${g.name}</span><small>от ${g.price.toLocaleString('ru-RU')} ₽</small>
+    </button>`
+  ).join("");
+}
+
+function renderTypeButtons() {
+  document.getElementById("typeButtons").innerHTML = EMB_TYPES.map(t =>
+    `<button type="button" class="pill ${state.embType===t.id?'active':''}" onclick="selectType('${t.id}')">
+      <span>${t.name}</span><small>${t.note}</small>
+    </button>`
+  ).join("");
+  const cur = EMB_TYPES.find(t => t.id === state.embType);
+  document.getElementById("catExamplesTitle").textContent = `Примеры категории «${cur.name}» (для ориентира):`;
+  document.getElementById("catThumbs").innerHTML = cur.thumbs.map(th =>
+    th.startsWith("./")
+      ? `<div class="cat-thumb"><img src="${th}" alt="${cur.name}" /></div>`
+      : `<div class="cat-thumb">${th}</div>`
+  ).join("");
+}
+
+function renderSizes() {
+  document.getElementById("sizeButtons").innerHTML = SIZES.map(s =>
+    `<button type="button" class="pill pill-center ${state.size===s?'active':''}" onclick="selectSize('${s}')">${s}</button>`
+  ).join("");
+}
+
+function renderColors() {
+  document.getElementById("colorButtons").innerHTML = COLORS.map((c, idx) =>
+    `<button type="button" class="color-btn ${state.color.name===c.name?'active':''}" onclick="selectColor(${idx})">
+      <span class="swatch" style="background:${c.hex}"></span><span>${c.name}</span>
+    </button>`
+  ).join("");
+}
+
+function renderZones() {
+  document.getElementById("zoneList").innerHTML = ZONES.map(z => {
+    const on = state.zones.has(z.id);
+    return `<div class="zone-item ${on?'active':''}" onclick="toggleZone('${z.id}')">
+      <div class="zone-left">
+        <div class="chk">${on ? '✓' : ''}</div>
+        <div><div style="font-size:13.5px;font-weight:800">${z.name}</div><div style="font-size:11.5px;color:var(--muted)">${z.sub}</div></div>
+      </div>
+      <div class="zone-price">+${z.price} ₽</div>
+    </div>`;
+  }).join("");
+}
+
+function renderRugSizes() {
+  document.getElementById("rugSizeButtons").innerHTML = RUG_SIZES.map(r =>
+    `<button type="button" class="pill ${state.rugSize===r.id?'active':''}" onclick="selectRug('${r.id}')">
+      <span>${r.name}</span><small>${r.sub} · ~${r.price.toLocaleString('ru-RU')} ₽</small>
+    </button>`
+  ).join("");
+}
+
+function updatePreview() {
+  const g = GARMENTS.find(x => x.id === state.garment);
+  const t = EMB_TYPES.find(x => x.id === state.embType);
+  document.getElementById("garmentPath").setAttribute("d", g.path);
+  document.getElementById("garmentPath").setAttribute("fill", state.color.hex);
+  document.getElementById("garmentPath").setAttribute("stroke", state.color.stroke);
+  document.getElementById("collarPath").setAttribute("d", g.collar);
+
+  document.getElementById("sideFront").classList.toggle("active", state.side === "front");
+  document.getElementById("sideBack").classList.toggle("active", state.side === "back");
+  document.getElementById("apronNote").classList.toggle("show", state.garment === "apron");
+
+  const showChest = state.side === "front" && state.zones.has("chest");
+  const showCenter = state.side === "front" && state.zones.has("center");
+  const showBack = state.side === "back" && state.zones.has("back");
+
+  document.getElementById("zoneChest").style.display = showChest ? "block" : "none";
+  document.getElementById("zoneCenter").style.display = showCenter ? "block" : "none";
+  document.getElementById("zoneBack").style.display = showBack ? "block" : "none";
+
+  document.getElementById("lblCenter").textContent = t.name;
+  document.getElementById("lblBack").textContent = t.name;
+
+  ["imgChest", "imgCenter", "imgBack"].forEach(id => {
+    const el = document.getElementById(id);
+    if (state.uploadedImg) {
+      el.setAttribute("href", state.uploadedImg);
+      el.style.display = "block";
+    } else {
+      el.style.display = "none";
+    }
+  });
+
+  document.getElementById("metaItem").textContent = g.name;
+  document.getElementById("metaColor").textContent = state.color.name;
+  document.getElementById("metaSize").textContent = state.size;
+}
+
+function updateSummary() {
+  const rows = [];
+  let total = 0;
+  if (state.mode === "emb") {
+    const g = GARMENTS.find(x => x.id === state.garment);
+    const t = EMB_TYPES.find(x => x.id === state.embType);
+    total += g.price;
+    rows.push(["Изделие", `${g.name} (${g.price} ₽)`]);
+    rows.push(["Размер / Цвет", `${state.size} · ${state.color.name}`]);
+    rows.push(["Тип вышивки", t.name]);
+    const activeZones = ZONES.filter(z => state.zones.has(z.id));
+    if (activeZones.length) {
+      activeZones.forEach(z => { total += z.price; });
+      rows.push(["Зоны вышивки", activeZones.map(z => `${z.name} (+${z.price} ₽)`).join(", ")]);
+    } else {
+      rows.push(["Зоны вышивки", "Не выбрано"]);
+    }
+  } else {
+    const r = RUG_SIZES.find(x => x.id === state.rugSize);
+    total += r.price;
+    rows.push(["Товар", `${r.name} (~${r.price} ₽)`]);
+  }
+  if (state.gift) {
+    total += 350;
+    rows.push(["Подарок / дата", `+350 ₽${state.giftDate ? ' (к ' + state.giftDate + ')' : ''}`]);
+  }
+  if (state.uploadedImg) rows.push(["Своё фото/эскиз", "Прикреплено ✓"]);
+
+  document.getElementById("summaryList").innerHTML = rows.map(([k, v]) =>
+    `<li><span>${k}</span><span style="text-align:right;font-weight:700">${v}</span></li>`
+  ).join("");
+  const formatted = `${total.toLocaleString("ru-RU")} ₽`;
+  document.getElementById("totalPrice").textContent = formatted;
+  document.getElementById("stickyPrice").textContent = formatted;
+}
+
+window.selectGarment = id => { state.garment = id; renderGarmentButtons(); updatePreview(); updateSummary(); };
+window.selectType = id => { state.embType = id; renderTypeButtons(); updatePreview(); updateSummary(); };
+window.selectSize = s => { state.size = s; renderSizes(); updatePreview(); updateSummary(); };
+window.selectColor = idx => { state.color = COLORS[idx]; renderColors(); updatePreview(); updateSummary(); };
+window.selectRug = id => { state.rugSize = id; renderRugSizes(); updateSummary(); };
+window.toggleZone = id => {
+  if (state.zones.has(id)) state.zones.delete(id); else state.zones.add(id);
+  const z = ZONES.find(x => x.id === id);
+  if (state.zones.has(id)) state.side = z.side;
+  renderZones(); updatePreview(); updateSummary();
+};
+
+document.getElementById("tabEmb").onclick = () => {
+  state.mode = "emb";
+  document.getElementById("tabEmb").classList.add("active");
+  document.getElementById("tabRug").classList.remove("active");
+  document.getElementById("embroideryFlow").classList.remove("hidden");
+  document.getElementById("rugFlow").classList.add("hidden");
+  renderCarousel(); updateSummary();
+};
+document.getElementById("tabRug").onclick = () => {
+  state.mode = "rug";
+  document.getElementById("tabRug").classList.add("active");
+  document.getElementById("tabEmb").classList.remove("active");
+  document.getElementById("embroideryFlow").classList.add("hidden");
+  document.getElementById("rugFlow").classList.remove("hidden");
+  renderCarousel(); updateSummary();
+};
+document.getElementById("sideFront").onclick = () => { state.side = "front"; updatePreview(); };
+document.getElementById("sideBack").onclick = () => { state.side = "back"; updatePreview(); };
+
+document.getElementById("photoInput").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.uploadedImg = ev.target.result;
+    document.getElementById("uploadThumb").src = state.uploadedImg;
+    document.getElementById("uploadName").textContent = file.name;
+    document.getElementById("uploadPreview").classList.add("show");
+    updatePreview(); updateSummary();
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById("clearPhoto").onclick = () => {
+  state.uploadedImg = "";
+  document.getElementById("photoInput").value = "";
+  document.getElementById("uploadPreview").classList.remove("show");
+  updatePreview(); updateSummary();
+};
+document.getElementById("giftCheck").onchange = e => {
+  state.gift = e.target.checked;
+  document.getElementById("giftDate").classList.toggle("hidden", !state.gift);
+  updateSummary();
+};
+document.getElementById("giftDate").onchange = e => { state.giftDate = e.target.value; updateSummary(); };
+
+document.getElementById("submitBtn").onclick = () => {
+  const lines = Array.from(document.querySelectorAll("#summaryList li")).map(li =>
+    `${li.children[0].textContent}: ${li.children[1].textContent}`
+  );
+  const comm = document.getElementById("commentInput").value.trim();
+  if (comm) lines.push(`Комментарий: ${comm}`);
+  lines.push(`Итого: ${document.getElementById("totalPrice").textContent}`);
+  document.getElementById("modalText").textContent = lines.join("\n");
+  document.getElementById("modalBg").classList.add("open");
+};
+document.getElementById("closeModal").onclick = () => document.getElementById("modalBg").classList.remove("open");
+
+renderCarousel(); renderGarmentButtons(); renderTypeButtons(); renderSizes(); renderColors(); renderZones(); renderRugSizes(); updatePreview(); updateSummary();
+</script>
+</body>
+</html>
