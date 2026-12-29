@@ -363,9 +363,16 @@
 
   <!-- ================= ШАГ 4: ИТОГ И ОТПРАВКА ================= -->
   <div id="step4" class="hidden">
+    <div class="sec" id="cartBox" style="display:none">
+      <div class="sec-title"><span>Уже в заказе</span><small id="cartCount">0 шт.</small></div>
+      <div id="cartItems"></div>
+    </div>
     <div class="sec">
-      <div class="sec-title"><span>Итоговая информация о заказе</span><small>проверьте детали</small></div>
+      <div class="sec-title"><span>Текущее изделие</span><small>проверьте детали</small></div>
       <ul class="summary-list" id="summaryList"></ul>
+      <button type="button" id="addMoreBtn" style="width:100%;margin-top:12px;border:1.5px dashed var(--yellow);background:rgba(250,204,21,0.08);color:var(--yellow);border-radius:12px;padding:11px;font-weight:800;font-size:13.5px;cursor:pointer">
+        + Добавить ещё изделие в этот заказ
+      </button>
       <div class="summary-total">
         <span>Итого (ориентир):</span>
         <strong id="totalPrice">0 ₽</strong>
@@ -607,12 +614,16 @@ function updatePreview() {
   document.getElementById("metaSize").textContent = state.size;
 }
 
-function updateSummary() {
+const cart = [];
+
+function buildCurrentItem() {
   const rows = [];
   let total = 0;
+  let title = "";
   if (state.mode === "emb") {
     const g = GARMENTS.find(x => x.id === state.garment);
     total += g.price;
+    title = `${g.name} (${state.size}, ${state.color.name})`;
     rows.push(["Изделие", `${g.name} (${g.price} ₽)`]);
     rows.push(["Размер / Цвет", `${state.size} · ${state.color.name}`]);
     const picked = ZONES.filter(z => state.zones[z.id]);
@@ -627,6 +638,7 @@ function updateSummary() {
   } else {
     const r = RUG_SIZES.find(x => x.id === state.rugSize);
     total += r.price;
+    title = r.name;
     rows.push(["Ковёр", `${r.name} (~${r.price} ₽)`]);
   }
   if (state.gift) {
@@ -634,14 +646,54 @@ function updateSummary() {
     rows.push(["Подарок / дата", `+350 ₽${state.giftDate ? ' (к ' + state.giftDate + ')' : ''}`]);
   }
   if (state.uploadedImg) rows.push(["Своё фото/эскиз", "Прикреплено ✓"]);
+  const comm = document.getElementById("commentInput") ? document.getElementById("commentInput").value.trim() : "";
+  if (comm) rows.push(["Комментарий", comm]);
+  return { title, rows, total };
+}
 
-  document.getElementById("summaryList").innerHTML = rows.map(([k, v]) =>
+window.removeCartItem = idx => { cart.splice(idx, 1); updateSummary(); };
+
+function updateSummary() {
+  const cur = buildCurrentItem();
+  const cartTotal = cart.reduce((s, it) => s + it.total, 0);
+  const grandTotal = cartTotal + cur.total;
+
+  const cartBox = document.getElementById("cartBox");
+  const cartItemsEl = document.getElementById("cartItems");
+  if (cartBox && cartItemsEl) {
+    if (cart.length) {
+      cartBox.style.display = "block";
+      document.getElementById("cartCount").textContent = `${cart.length} шт.`;
+      cartItemsEl.innerHTML = cart.map((it, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px">
+          <div><b>${i + 1}. ${it.title}</b><div style="color:var(--muted);font-size:11.5px">${it.total.toLocaleString("ru-RU")} ₽</div></div>
+          <button type="button" onclick="removeCartItem(${i})" style="background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 8px;cursor:pointer">✕</button>
+        </div>
+      `).join("");
+    } else {
+      cartBox.style.display = "none";
+    }
+  }
+
+  document.getElementById("summaryList").innerHTML = cur.rows.map(([k, v]) =>
     `<li><span>${k}</span><span style="text-align:right;font-weight:700">${v}</span></li>`
   ).join("");
-  const formatted = `${total.toLocaleString("ru-RU")} ₽`;
+  const formatted = `${grandTotal.toLocaleString("ru-RU")} ₽`;
   document.getElementById("totalPrice").textContent = formatted;
   document.getElementById("stickyPrice").textContent = formatted;
 }
+
+document.getElementById("addMoreBtn").onclick = () => {
+  cart.push(buildCurrentItem());
+  state.zones = { chest: null, center: "auto", back: null };
+  state.gift = false; state.giftDate = ""; state.uploadedImg = "";
+  document.getElementById("giftCheck").checked = false;
+  document.getElementById("giftDate").classList.add("hidden");
+  document.getElementById("commentInput").value = "";
+  document.getElementById("uploadPreview").classList.remove("show");
+  state.step = 1;
+  renderZones(); updatePreview(); updateSummary(); renderStep();
+};
 
 window.selectGarment = id => { state.garment = id; renderGarments(); updateSummary(); };
 window.selectSize = s => { state.size = s; renderSizes(); updateSummary(); };
@@ -697,12 +749,15 @@ document.getElementById("nextBtn").onclick = () => {
     renderStep();
   } else {
     updateSummary();
-    const lines = Array.from(document.querySelectorAll("#summaryList li")).map(li =>
-      `${li.children[0].textContent}: ${li.children[1].textContent}`
-    );
-    const comm = document.getElementById("commentInput").value.trim();
-    if (comm) lines.push(`Комментарий: ${comm}`);
-    lines.push(`Итого: ${document.getElementById("totalPrice").textContent}`);
+    const lines = [];
+    cart.forEach((it, i) => {
+      lines.push(`--- Изделие ${i + 1}: ${it.title} (${it.total.toLocaleString("ru-RU")} ₽) ---`);
+      it.rows.forEach(([k, v]) => lines.push(`${k}: ${v}`));
+    });
+    const cur = buildCurrentItem();
+    lines.push(`--- Изделие ${cart.length + 1}: ${cur.title} (${cur.total.toLocaleString("ru-RU")} ₽) ---`);
+    cur.rows.forEach(([k, v]) => lines.push(`${k}: ${v}`));
+    lines.push(`\nИТОГО ЗА ЗАКАЗ (${cart.length + 1} шт.): ${document.getElementById("totalPrice").textContent}`);
     document.getElementById("modalText").textContent = lines.join("\n");
     document.getElementById("modalBg").classList.add("open");
   }
